@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Algoritma Analizi | Kod Örnekleriyle T(n)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <main class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span>T(n)</span>
+        <div>
+          <strong>Algoritma Analizi</strong>
+          <small>Kod örnekleriyle adım adım</small>
+        </div>
+      </div>
+
+      <nav id="exampleNav" class="example-nav" aria-label="Kod örnekleri"></nav>
+
+      <section class="inputs" aria-label="Girdi değerleri">
+        <label>
+          <span>n değeri</span>
+          <input id="nInput" type="number" min="1" max="100000" value="8">
+        </label>
+        <label>
+          <span>m değeri</span>
+          <input id="mInput" type="number" min="1" max="100000" value="5">
+        </label>
+      </section>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow">Etkileşimli analiz</span>
+          <h1 id="exampleTitle">Dizi Toplamı</h1>
+        </div>
+        <div class="summary">
+          <span id="bigO">O(n)</span>
+          <small>Baskın büyüme</small>
+        </div>
+      </header>
+
+      <section class="hero-grid">
+        <article class="code-panel">
+          <div class="panel-title">
+            <span>Kod</span>
+            <button id="stepBtn" type="button">Adım adım oynat</button>
+          </div>
+          <pre><code id="codeBlock"></code></pre>
+        </article>
+
+        <article class="formula-panel">
+          <span class="tag">Sonuç</span>
+          <h2 id="formulaText">T(n) = 2n + 3</h2>
+          <p id="explanationText"></p>
+          <div id="simplifySteps" class="simplify-steps"></div>
+        </article>
+      </section>
+
+      <section class="analysis-grid">
+        <article class="table-panel">
+          <div class="panel-title">
+            <span>Satır satır maliyet</span>
+            <small id="activeValues">n = 8, m = 5</small>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Satır</th>
+                  <th>İşlem</th>
+                  <th>Birim maliyet</th>
+                  <th>Frekans</th>
+                  <th>Toplam</th>
+                </tr>
+              </thead>
+              <tbody id="costTable"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="visual-panel">
+          <div class="panel-title">
+            <span>Çalışma zamanı hissi</span>
+            <small>n büyüdükçe</small>
+          </div>
+          <canvas id="chartCanvas" width="640" height="360" aria-label="Büyüme grafiği"></canvas>
+          <div id="metricCards" class="metric-cards"></div>
+        </article>
+      </section>
+
+      <section class="lesson-panel">
+        <div>
+          <span class="tag">Analiz yöntemi</span>
+          <h2>Bu ekranda T(n) nasıl hesaplanıyor?</h2>
+        </div>
+        <ol>
+          <li>Koddaki temel işlem satırları belirlenir.</li>
+          <li>Her satır için birim maliyet seçilir.</li>
+          <li>Satırın kaç kez çalıştığı frekans olarak yazılır.</li>
+          <li>Birim maliyet ile frekans çarpılır ve toplamlar toplanır.</li>
+          <li>Formülde baskın terim bırakılır, Big-O sonucu elde edilir.</li>
+        </ol>
+      </section>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

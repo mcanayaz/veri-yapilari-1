@@ -1,0 +1,308 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veri Yapilari 1 | Ilk Ders Sunumu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="networkCanvas" aria-hidden="true"></canvas>
+
+  <main class="deck" aria-label="Veri Yapilari 1 ders sunumu">
+    <aside class="rail" aria-label="Sunum bolumleri">
+      <div class="brand">
+        <span class="brand-mark">VY</span>
+        <div>
+          <strong>Veri Yapilari 1</strong>
+          <small>Ilk Ders</small>
+        </div>
+      </div>
+      <nav id="topicNav" class="topic-nav"></nav>
+    </aside>
+
+    <section class="stage">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow">Ders haritasi</span>
+          <h1 id="slideTitle">Veri Yapilarina Giris</h1>
+        </div>
+        <div class="counter">
+          <span id="currentSlide">01</span>
+          <span>/</span>
+          <span id="totalSlides">12</span>
+        </div>
+      </header>
+
+      <div id="slides" class="slides">
+        <article class="slide active" data-topic="giris" data-visual="network">
+          <div class="slide-copy">
+            <span class="tag">Buyuk resim</span>
+            <h2>Veri yapisi, bilgiyi akilda kalacak sekilde duzenleme sanatidir.</h2>
+            <p>Bu derste veriyi nasil saklayacagimizi, ona nasil ulasacagimizi ve hangi durumda hangi yapinin daha iyi calistigini gorecegiz. Telefon rehberi, banka sirasi, klasorler ve harita uygulamalari ayni fikrin gunluk yuzudur.</p>
+            <ul>
+              <li>Problemden veri modeline gecis</li>
+              <li>Zaman ve bellek maliyeti</li>
+              <li>Dogru yapiyi secme refleksi</li>
+              <li>Gunluk sistemleri veri yapisi gozuyle okuma</li>
+            </ul>
+          </div>
+          <div class="visual network-visual" aria-label="Baglantili veri gorseli">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </article>
+
+        <article class="slide" data-topic="algoritma" data-visual="bars">
+          <div class="slide-copy">
+            <span class="tag">Analiz</span>
+            <h2>Algoritma analizi bize kodun buyudugunde ne yapacagini soyler.</h2>
+            <p>Big-O notasyonu, islem sayisinin girdi boyutuyla nasil degistigini anlatir. Bir sinif listesinden tek ogrenci bulmak ile milyon kayitlik e-devlet sorgusu yapmak arasindaki fark burada baslar.</p>
+            <ul>
+              <li>O(1), O(log n), O(n), O(n log n), O(n^2)</li>
+              <li>En iyi, ortalama ve en kotu durum</li>
+              <li>Zaman-bellek takasi</li>
+              <li>Ornek: market kasasinda urun arama hizi</li>
+            </ul>
+          </div>
+          <div class="visual bars-visual">
+            <i style="--h: 22%"></i><i style="--h: 38%"></i><i style="--h: 58%"></i><i style="--h: 76%"></i><i style="--h: 92%"></i>
+          </div>
+        </article>
+
+        <article class="slide" data-topic="dizi" data-visual="array">
+          <div class="slide-copy">
+            <span class="tag">Dizi</span>
+            <h2>Diziler sirali, indeksli ve hizli erisimli yapilardir.</h2>
+            <p>Bir elemana indeksle ulasmak cok hizlidir; fakat araya eleman eklemek veya silmek tum diziyi kaydirabilir. Siniftaki sabit oturma plani veya sinema salonu koltuklari iyi bir dizi benzetmesidir.</p>
+            <ul>
+              <li>Indeksleme: O(1)</li>
+              <li>Arama: genelde O(n)</li>
+              <li>Araya ekleme/silme: O(n)</li>
+              <li>Kullanim: not listesi, takvim gunleri, oyun envanteri</li>
+            </ul>
+          </div>
+          <div class="visual array-visual">
+            <b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b>
+          </div>
+        </article>
+
+        <article class="slide" data-topic="bagli-liste" data-visual="list">
+          <div class="slide-copy">
+            <span class="tag">Bagli liste</span>
+            <h2>Bagli listeler elemanlari bellek uzerinde zincir gibi baglar.</h2>
+            <p>Dizi gibi yan yana durmak zorunda degildir. Ekleme ve silme baglantilari degistirerek yapilir; rastgele erisim ise yavaslar. Metro duraklari veya bir muzik listesindeki siradaki sarki mantigi buna benzer.</p>
+            <ul>
+              <li>Tek yonlu, cift yonlu, dairesel liste</li>
+              <li>Basa ekleme: O(1)</li>
+              <li>Indeksle erisim: O(n)</li>
+              <li>Kullanim: oynatma listesi, tarayici gecmisi, undo zinciri</li>
+            </ul>
+          </div>
+          <div class="visual list-visual">
+            <span>12</span><em></em><span>27</span><em></em><span>41</span><em></em><span>63</span>
+          </div>
+        </article>
+
+        <article class="slide" data-topic="stack" data-visual="stack">
+          <div class="slide-copy">
+            <span class="tag">Yigin</span>
+            <h2>Stack son giren ilk cikar mantigiyla calisir.</h2>
+            <p>Fonksiyon cagirilari, geri alma islemleri ve parantez kontrolu gibi durumlarda yigin dusuncesi dogal olarak ortaya cikar. Ust uste dizilen tabaklarda once en ustteki tabagi aliriz.</p>
+            <ul>
+              <li>push, pop, peek</li>
+              <li>LIFO: Last In, First Out</li>
+              <li>Temel islemler: O(1)</li>
+              <li>Kullanim: geri al, sayfa geri donusu, fonksiyon cagrilari</li>
+            </ul>
+          </div>
+          <div class="visual stack-visual">
+            <b>return</b><b>calculate()</b><b>main()</b>
+          </div>
+        </article>
+
+        <article class="slide" data-topic="queue" data-visual="queue">
+          <div class="slide-copy">
+            <span class="tag">Kuyruk</span>
+            <h2>Queue ilk giren ilk cikar mantigiyla adil bir siralama saglar.</h2>
+            <p>Yazici kuyruklari, islem planlama, mesaj sistemleri ve BFS gibi algoritmalarda kuyruk temel rol oynar. Banka, yemekhane veya hastane sirasi en kolay gunluk ornektir.</p>
+            <ul>
+              <li>enqueue, dequeue, front</li>
+              <li>FIFO: First In, First Out</li>
+              <li>Dairesel kuyruk ve oncelikli kuyruk</li>
+              <li>Kullanim: musteri sirasi, mesaj kuyrugu, yazici islemleri</li>
+            </ul>
+          </div>
+          <div class="visual queue-visual">
+            <span>Ali</span><span>Ayse</span><span>Ece</span><span>Mert</span>
+          </div>
+        </article>
+
+        <article class="slide" data-topic="recursion" data-visual="recursion">
+          <div class="slide-copy">
+            <span class="tag">Ozyineleme</span>
+            <h2>Recursion, problemi kendisinin daha kucuk haline indirger.</h2>
+            <p>Her ozyinelemeli cozumun bir durma kosulu ve problemi kuculten bir adimi olmalidir. Bir klasorun icindeki tum alt klasorleri gezmek recursion dusuncesiyle cok dogal anlatilir.</p>
+            <ul>
+              <li>Base case ve recursive case</li>
+              <li>Call stack uzerinden takip</li>
+              <li>Agac ve bol-parcala problemleri</li>
+              <li>Kullanim: klasor tarama, oyun agaci, matematiksel seriler</li>
+            </ul>
+          </div>
+          <div class="visual recursion-visual">
+            <span>f(4)</span><span>f(3)</span><span>f(2)</span><span>f(1)</span>
+          </div>
+        </article>
+
+        <article class="slide" data-topic="tree" data-visual="tree">
+          <div class="slide-copy">
+            <span class="tag">Agac</span>
+            <h2>Agaclar hiyerarsik veriyi kokten yapraklara dogru modeller.</h2>
+            <p>Klasor yapilari, karar surecleri, indeksleme ve arama problemleri agaclarla daha okunur hale gelir. Aile soy agaci, okul bolumleri ve sirket organizasyon semasi bu yapinin gunluk karsiliklaridir.</p>
+            <ul>
+              <li>Kok, dugum, dal, yaprak, derinlik</li>
+              <li>Preorder, inorder, postorder</li>
+              <li>Binary tree ve binary search tree</li>
+              <li>Kullanim: dosya sistemi, karar agaci, veritabani indeksleri</li>
+            </ul>
+          </div>
+          <div class="visual tree-visual">
+            <div class="node root">50</div><div class="node left">25</div><div class="node right">75</div><div class="node leaf-a">10</div><div class="node leaf-b">30</div><div class="node leaf-c">60</div><div class="node leaf-d">90</div>
+          </div>
+        </article>
+
+        <article class="slide" data-topic="balanced-tree" data-visual="tree">
+          <div class="slide-copy">
+            <span class="tag">Dengeli agac</span>
+            <h2>Dengeli agaclarda yukseklik kontrol altinda tutulur.</h2>
+            <p>Arama agaci cok yamulmazsa arama, ekleme ve silme islemleri genelde O(log n) kalir. Kutuphanede raflarin dengeli bolumlere ayrilmasi gibi, her adimda arama alani hizla kuculur.</p>
+            <ul>
+              <li>AVL ve Red-Black Tree temel orneklerdir</li>
+              <li>Yukseklik dusuk kaldikca arama hizlanir</li>
+              <li>Kullanim: veritabani indeksleri, dosya sistemleri, sozlukler</li>
+              <li>Fikir: az rotasyon yap, uzun vadede hiz kazan</li>
+            </ul>
+          </div>
+          <div class="visual tree-visual balanced-tree-visual">
+            <div class="node root">40</div><div class="node left">20</div><div class="node right">60</div><div class="node leaf-a">10</div><div class="node leaf-b">30</div><div class="node leaf-c">50</div><div class="node leaf-d">70</div>
+          </div>
+        </article>
+
+        <article class="slide" data-topic="unbalanced-tree" data-visual="list">
+          <div class="slide-copy">
+            <span class="tag">Dengesiz agac</span>
+            <h2>Dengesiz agac, kotu sirayla gelen veride listeye benzeyebilir.</h2>
+            <p>Bir binary search tree'ye 10, 20, 30, 40 diye sirali veri eklenirse agac saga dogru uzar. Bu durumda arama O(log n) yerine O(n)'e yaklasir.</p>
+            <ul>
+              <li>Yukseklik arttikca karsilastirma sayisi artar</li>
+              <li>Performans avantajini kaybedebilir</li>
+              <li>Kullanim dersi: veri gelis sirasi tasarimi etkiler</li>
+              <li>Cozum fikri: dengeleme veya farkli veri yapisi secimi</li>
+            </ul>
+          </div>
+          <div class="visual unbalanced-tree-visual">
+            <span>10</span><span>20</span><span>30</span><span>40</span><span>50</span>
+          </div>
+        </article>
+
+        <article class="slide" data-topic="heap" data-visual="heap">
+          <div class="slide-copy">
+            <span class="tag">Heap</span>
+            <h2>Heap, onceligi hizli bulmak icin sekillenen ozel bir agactir.</h2>
+            <p>En buyuk ya da en kucuk elemani tepede tutar. Acil serviste en kritik hastanin once alinmasi veya kargo sisteminde ekspres paketin one gecmesi heap fikrine benzer.</p>
+            <ul>
+              <li>Min-heap ve max-heap</li>
+              <li>Ekleme ve silme: O(log n)</li>
+              <li>Kok elemana erisim: O(1)</li>
+              <li>Kullanim: oncelikli kuyruk, zamanlayici, heap sort</li>
+            </ul>
+          </div>
+          <div class="visual heap-visual">
+            <span>3</span><span>8</span><span>11</span><span>19</span><span>24</span><span>30</span>
+          </div>
+        </article>
+
+        <article class="slide" data-topic="hash" data-visual="hash">
+          <div class="slide-copy">
+            <span class="tag">Hash tablo</span>
+            <h2>Hash tablolar anahtari adrese cevirerek cok hizli erisim saglar.</h2>
+            <p>Iyi bir hash fonksiyonu veriyi dengeli dagitir. Ogrenci numarasindan kayda, TC kimlikten randevu bilgisine veya urun barkodundan fiyata hizli ulasmak ayni fikri kullanir.</p>
+            <ul>
+              <li>Ortalama arama/ekleme: O(1)</li>
+              <li>Collision ve load factor</li>
+              <li>Sozluk, cache, indeksleme</li>
+              <li>Kullanim: kullanici oturumu, urun katalogu, cache</li>
+            </ul>
+          </div>
+          <div class="visual hash-visual">
+            <p>key</p><i></i><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span>
+          </div>
+        </article>
+
+        <article class="slide" data-topic="graph" data-visual="graph">
+          <div class="slide-copy">
+            <span class="tag">Graf</span>
+            <h2>Graflar iliskileri dugumler ve kenarlar olarak dusunmemizi saglar.</h2>
+            <p>Sosyal aglar, yollar, bagimliliklar ve rota problemleri graf modeliyle anlatilir. Harita uygulamasinda sehirler dugum, yollar kenar; sosyal medyada kisiler dugum, takip iliskisi kenardir.</p>
+            <ul>
+              <li>Yonlu, yonsuz, agirlikli graf</li>
+              <li>Adjacency list ve matrix</li>
+              <li>BFS, DFS, en kisa yol fikri</li>
+              <li>Kullanim: navigasyon, arkadas onerisi, ders onkosullari</li>
+            </ul>
+          </div>
+          <div class="visual graph-visual">
+            <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span>
+          </div>
+        </article>
+
+        <article class="slide" data-topic="sort-search" data-visual="sort">
+          <div class="slide-copy">
+            <span class="tag">Arama ve siralama</span>
+            <h2>Arama ve siralama, veri yapilarinin performansini gorunur yapar.</h2>
+            <p>Lineer arama, binary search, selection, insertion, merge ve quick sort gibi algoritmalarla maliyet farklarini karsilastiririz. Telefon rehberinde isim bulmak, e-ticarette fiyata gore siralamak, kutuphanede kitap aramak temel orneklerdir.</p>
+            <ul>
+              <li>Binary search icin sirali veri gerekir</li>
+              <li>Basit siralamalar: O(n^2)</li>
+              <li>Verimli siralamalar: O(n log n)</li>
+              <li>Kullanim: arama kutusu, liderlik tablosu, filtreleme</li>
+            </ul>
+          </div>
+          <div class="visual sort-visual">
+            <i style="--h: 70%"></i><i style="--h: 24%"></i><i style="--h: 86%"></i><i style="--h: 42%"></i><i style="--h: 58%"></i><i style="--h: 34%"></i>
+          </div>
+        </article>
+
+        <article class="slide" data-topic="mini-app" data-visual="network">
+          <div class="slide-copy">
+            <span class="tag">Ders ici uygulama</span>
+            <h2>Tek bir senaryo uzerinden tum yapilari birlikte dusunelim.</h2>
+            <p>Bir yemek siparis uygulamasi tasarladigimizi dusunun. Kullanici menuye bakar, urun arar, sepete ekler, siparis verir, kurye atanir ve rota hesaplanir.</p>
+            <ul>
+              <li>Menu listesi: dizi veya liste</li>
+              <li>Sepet islemleri: liste, stack ile geri alma</li>
+              <li>Siparis sirasi: queue veya priority queue</li>
+              <li>Urun kodu ile arama: hash tablo</li>
+              <li>Kurye rotasi: graf ve en kisa yol fikri</li>
+            </ul>
+          </div>
+          <div class="visual network-visual" aria-label="Uygulama veri akisi gorseli">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </article>
+      </div>
+
+      <footer class="controls">
+        <button id="prevBtn" type="button" aria-label="Onceki slayt">&lt;</button>
+        <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+        <button id="nextBtn" type="button" aria-label="Sonraki slayt">&gt;</button>
+      </footer>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

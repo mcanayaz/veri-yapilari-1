@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Master Teoremi | Bol Örnekli Anlatım</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <main class="site">
+    <aside class="sidebar">
+      <div class="brand">
+        <span>M</span>
+        <div>
+          <strong>Master Teoremi</strong>
+          <small>Recursive analiz</small>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#hero">Giriş</a>
+        <a href="#theorem">Teorem</a>
+        <a href="#calculator">Hesaplayıcı</a>
+        <a href="#examples">Örnekler</a>
+        <a href="#steps">Çözüm Şablonu</a>
+        <a href="#practice">Alıştırmalar</a>
+      </nav>
+    </aside>
+
+    <section class="content">
+      <header class="hero" id="hero">
+        <span class="eyebrow">Böl ve yönet analizleri</span>
+        <h1>Master Teoremi, recursive T(n) bağıntılarını hızlıca sınıflandırır.</h1>
+        <p>Merge sort, binary search, matris parçalama ve benzeri algoritmalarda karşımıza çıkan <strong>T(n)=aT(n/b)+f(n)</strong> formunu analiz etmek için kullanılır.</p>
+        <div class="hero-formula">
+          <span>T(n)</span><b>=</b><span>aT(n/b)</span><b>+</b><span>f(n)</span>
+        </div>
+      </header>
+
+      <section class="cards" id="theorem">
+        <article>
+          <span>1</span>
+          <h2>Case 1</h2>
+          <p>f(n), n<sup>log<sub>b</sub>a</sup> değerinden polinomsal olarak küçükse recursive dallar baskındır.</p>
+          <code>f(n)=O(n^(log_b a - ε)) → Θ(n^log_b a)</code>
+        </article>
+        <article>
+          <span>2</span>
+          <h2>Case 2</h2>
+          <p>f(n), n<sup>log<sub>b</sub>a</sup> ile aynı mertebedeyse sonuç bir log çarpanı kazanır.</p>
+          <code>f(n)=Θ(n^log_b a) → Θ(n^log_b a log n)</code>
+        </article>
+        <article>
+          <span>3</span>
+          <h2>Case 3</h2>
+          <p>f(n), n<sup>log<sub>b</sub>a</sup> değerinden polinomsal olarak büyükse bölme dışı iş baskındır.</p>
+          <code>f(n)=Ω(n^(log_b a + ε)) → Θ(f(n))</code>
+        </article>
+      </section>
+
+      <section class="calculator" id="calculator">
+        <div class="section-head">
+          <span class="eyebrow">Etkileşimli karar aracı</span>
+          <h2>Bağıntıyı seç, Master Teoremi case’ini gör.</h2>
+          <p>Hazır örneklerden birini seç veya a, b ve f(n) tipini değiştir. Site, p=log<sub>b</sub>a değerini hesaplar ve f(n) ile karşılaştırır.</p>
+        </div>
+
+        <div class="calc-grid">
+          <article class="controls">
+            <label>
+              <span>Hazır örnek</span>
+              <select id="presetSelect"></select>
+            </label>
+            <div class="input-row">
+              <label>
+                <span>a</span>
+                <input id="aInput" type="number" min="1" max="64" value="2">
+              </label>
+              <label>
+                <span>b</span>
+                <input id="bInput" type="number" min="2" max="64" value="2">
+              </label>
+            </div>
+            <label>
+              <span>f(n)</span>
+              <select id="fSelect">
+                <option value="1">1</option>
+                <option value="log">log n</option>
+                <option value="n">n</option>
+                <option value="nlog">n log n</option>
+                <option value="n2">n²</option>
+                <option value="n3">n³</option>
+              </select>
+            </label>
+          </article>
+
+          <article class="result">
+            <span class="tag">Sonuç</span>
+            <h2 id="resultFormula">T(n)=Θ(n log n)</h2>
+            <p id="resultText"></p>
+            <div id="decisionSteps" class="decision-steps"></div>
+          </article>
+        </div>
+
+        <article class="chart-card">
+          <div class="panel-title">
+            <span>Sezgisel karşılaştırma</span>
+            <small>n<sup>log_b a</sup> ile f(n)</small>
+          </div>
+          <canvas id="chartCanvas" width="900" height="360"></canvas>
+        </article>
+      </section>
+
+      <section class="examples" id="examples">
+        <div class="section-head">
+          <span class="eyebrow">Bol örnek</span>
+          <h2>Derste doğrudan kullanılabilecek çözümler</h2>
+        </div>
+        <div class="example-grid" id="exampleGrid"></div>
+      </section>
+
+      <section class="steps" id="steps">
+        <div>
+          <span class="eyebrow">Çözüm şablonu</span>
+          <h2>Master Teoremi uygularken sırayı bozma.</h2>
+        </div>
+        <ol>
+          <li>Bağıntıyı <strong>T(n)=aT(n/b)+f(n)</strong> biçimine getir.</li>
+          <li><strong>a</strong> ve <strong>b</strong> değerlerini belirle.</li>
+          <li><strong>p=log<sub>b</sub>a</strong> hesapla.</li>
+          <li><strong>f(n)</strong> ile <strong>n^p</strong> büyümesini karşılaştır.</li>
+          <li>Case 1, 2 veya 3’e göre sonucu yaz.</li>
+          <li>Case 3 için düzenlilik koşulunun sağlandığını kontrol et.</li>
+        </ol>
+      </section>
+
+      <section class="practice" id="practice">
+        <div class="section-head">
+          <span class="eyebrow">Alıştırmalar</span>
+          <h2>Sınıf içi çalışma soruları</h2>
+        </div>
+        <div class="practice-grid">
+          <article><strong>1</strong><p>T(n)=4T(n/2)+n için sonucu bulun.</p></article>
+          <article><strong>2</strong><p>T(n)=3T(n/3)+n log n için hangi case geçerlidir?</p></article>
+          <article><strong>3</strong><p>T(n)=2T(n/4)+n için neden Case 3 olur?</p></article>
+          <article><strong>4</strong><p>T(n)=9T(n/3)+n² için sonucu ispat adımlarıyla yazın.</p></article>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

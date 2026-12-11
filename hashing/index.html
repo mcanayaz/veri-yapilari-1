@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hash Tabloları ve Double Hashing — Etkileşimli Ders</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <!-- ================= NAV ================= -->
+  <nav class="topnav">
+    <a class="brand" href="#giris"><span class="brand-hash">#</span> HashLab</a>
+    <div class="nav-links">
+      <a href="#hash-nedir">Hash Nedir?</a>
+      <a href="#cakisma">Çakışma</a>
+      <a href="#yontemler">Yöntemler</a>
+      <a href="#simulator">Simülatör</a>
+      <a href="#double">Double Hashing</a>
+      <a href="#karsilastirma">Karşılaştırma</a>
+      <a href="#quiz">Test</a>
+    </div>
+  </nav>
+
+  <!-- ================= HERO ================= -->
+  <header class="hero" id="giris">
+    <div class="floating-keys" id="floatingKeys"></div>
+    <div class="hero-inner">
+      <div class="hero-text">
+        <span class="pill">Veri Yapıları · Etkileşimli Ders</span>
+        <h1>Hash Tabloları<br><span class="grad">&amp; Double Hashing</span></h1>
+        <p class="lead">Anahtarları nasıl <b>O(1)</b> sürede bulduğumuzu, çakışmaların neden kaçınılmaz olduğunu
+          ve <b>double hashing</b> ile bu çakışmaları nasıl akıllıca çözdüğümüzü adım adım, animasyonlarla öğren.</p>
+        <div class="hero-btns">
+          <a class="btn primary" href="#hash-nedir">Derse Başla ↓</a>
+          <a class="btn ghost" href="#simulator">Doğrudan Simülatöre Git</a>
+        </div>
+      </div>
+      <div class="hero-demo card">
+        <div class="hero-demo-title">Canlı: <code>h(k) = k mod 7</code></div>
+        <div class="hero-table" id="heroTable"></div>
+        <div class="hero-demo-caption" id="heroCaption">Anahtarlar hücrelerine düşüyor…</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= 01 HASH NEDİR ================= -->
+    <section id="hash-nedir" class="section reveal">
+      <h2><span class="num">01</span> Hash Tablosu Nedir?</h2>
+      <div class="two-col">
+        <div class="text">
+          <p>Bir <b>hash tablosu</b>, anahtarları (key) sabit boyutlu bir diziye yerleştiren veri yapısıdır.
+            Anahtarın dizideki yerini bir <b>hash fonksiyonu</b> hesaplar:</p>
+          <div class="formula-big">indeks = h(k) = k <span class="op">mod</span> m</div>
+          <ul class="checklist">
+            <li><b>k</b> : yerleştirmek istediğimiz anahtar</li>
+            <li><b>m</b> : tablonun boyutu (hücre sayısı)</li>
+            <li><b>h(k)</b> : 0 ile m−1 arasında bir indeks</li>
+          </ul>
+          <p>Böylece aradığımız anahtarı tüm diziyi taramadan, <b>tek bir hesaplamayla</b> doğrudan bulabiliriz.
+            Ortalama ekleme / arama / silme süresi <b>O(1)</b>'dir.</p>
+          <div class="info-box">
+            <b>Doluluk oranı (load factor):</b> α = n / m &nbsp;(n = eleman sayısı). α büyüdükçe çakışma olasılığı artar.
+          </div>
+        </div>
+        <div class="card machine-card">
+          <div class="mini-controls">
+            <label>Anahtar <input type="number" id="mKeyInput" value="42" min="0"></label>
+            <label>m
+              <select id="mSize">
+                <option value="7">7</option>
+                <option value="10" selected>10</option>
+                <option value="11">11</option>
+              </select>
+            </label>
+            <button class="btn primary sm" id="mRun">▶ Hash'le</button>
+          </div>
+          <div class="machine-stage" id="machineStage">
+            <div class="m-start" id="mStart">GİRİŞ</div>
+            <div class="machine" id="machine">
+              <div class="gear g1">⚙</div>
+              <div class="gear g2">⚙</div>
+              <div class="m-label">HASH FONKSİYONU</div>
+              <div class="m-formula" id="mFormula">h(k) = k mod 10</div>
+            </div>
+            <div class="m-table" id="mTable"></div>
+            <div class="m-key" id="mKey">42</div>
+          </div>
+          <div class="m-msg" id="mMsg">Bir anahtar gir ve <b>Hash'le</b> butonuna bas. Aynı hücreye düşen iki anahtar dene!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 02 ÇAKIŞMA ================= -->
+    <section id="cakisma" class="section reveal">
+      <h2><span class="num">02</span> Çakışma (Collision) Nedir?</h2>
+      <div class="two-col">
+        <div class="text">
+          <p>İki farklı anahtar <b>aynı indekse</b> düşerse buna <b>çakışma</b> denir.
+            Örneğin m = 11 iken:</p>
+          <div class="formula-big small">15 mod 11 = <span class="c-amber">4</span> &nbsp;&nbsp; 26 mod 11 = <span class="c-amber">4</span></div>
+          <p>Anahtar evreni genellikle tablodan çok daha büyük olduğu için (<i>güvercin yuvası ilkesi</i>)
+            çakışmalar <b>kaçınılmazdır</b>. Önemli olan, çakışma olduğunda ne yapacağımızdır.</p>
+          <p>İki ana yaklaşım vardır:</p>
+          <div class="approach-grid">
+            <div class="approach"><div class="ap-ico">🔗</div><b>Ayrı Zincirleme</b><span>Her hücrede bir bağlı liste tutulur.</span></div>
+            <div class="approach"><div class="ap-ico">🧭</div><b>Açık Adresleme</b><span>Tablo içinde başka boş hücre aranır (sondalama / probing).</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="stage-title">m = 11 olan bir tabloda iki anahtar</div>
+          <div class="col-stage" id="colStage">
+            <div class="col-start" id="colStart"></div>
+            <div class="col-formula" id="colFormula">&nbsp;</div>
+            <div class="col-table" id="colTable"></div>
+            <div class="token" id="colKey"></div>
+            <div class="boom" id="colBoom">💥</div>
+          </div>
+          <div class="center"><button class="btn primary" id="colRun">▶ Çakışmayı Göster</button></div>
+          <div class="m-msg" id="colMsg">&nbsp;</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 03 YÖNTEMLER ================= -->
+    <section id="yontemler" class="section reveal">
+      <h2><span class="num">03</span> Çakışma Çözüm Yöntemleri</h2>
+      <p class="section-lead">Açık adreslemede i'inci denemede (i = 0, 1, 2, …) bakılacak hücre bir <b>sonda fonksiyonu</b> ile bulunur.
+        Aşağıdaki küçük animasyonlarda <span class="c-red">kırmızı</span> = dolu hücreye çarpma, <span class="c-green">yeşil</span> = yerleşme.</p>
+      <div class="methods-grid">
+        <div class="method-card">
+          <div class="mc-head"><span class="mc-ico">🔗</span><h3>Ayrı Zincirleme</h3></div>
+          <div class="mc-formula">T[h(k)] listesine ekle</div>
+          <div class="mini mini-chain" id="miniChain"></div>
+          <ul class="pros-cons">
+            <li class="pro">Tablo hiç "dolmaz", α &gt; 1 olabilir</li>
+            <li class="pro">Silme işlemi kolay</li>
+            <li class="con">Ek bellek (işaretçiler), önbellek dostu değil</li>
+          </ul>
+          <button class="btn ghost sm" data-try="chaining">Simülatörde dene →</button>
+        </div>
+        <div class="method-card">
+          <div class="mc-head"><span class="mc-ico">➡️</span><h3>Doğrusal Sondalama</h3></div>
+          <div class="mc-formula">h(k, i) = (h(k) + i) mod m</div>
+          <div class="mini" id="miniLinear"></div>
+          <ul class="pros-cons">
+            <li class="pro">Çok basit, önbellek dostu</li>
+            <li class="con"><b>Birincil kümelenme:</b> dolu hücreler uzun bloklar oluşturur</li>
+          </ul>
+          <button class="btn ghost sm" data-try="linear">Simülatörde dene →</button>
+        </div>
+        <div class="method-card">
+          <div class="mc-head"><span class="mc-ico">²</span><h3>Karesel Sondalama</h3></div>
+          <div class="mc-formula">h(k, i) = (h(k) + i²) mod m</div>
+          <div class="mini" id="miniQuad"></div>
+          <ul class="pros-cons">
+            <li class="pro">Birincil kümelenmeyi azaltır</li>
+            <li class="con"><b>İkincil kümelenme:</b> aynı h(k) → aynı dizi</li>
+            <li class="con">Tüm hücreleri gezmeyebilir (α &lt; 0.5 önerilir)</li>
+          </ul>
+          <button class="btn ghost sm" data-try="quadratic">Simülatörde dene →</button>
+        </div>
+        <div class="method-card star">
+          <div class="mc-badge">⭐ Bu dersin odağı</div>
+          <div class="mc-head"><span class="mc-ico">✖✖</span><h3>Double Hashing</h3></div>
+          <div class="mc-formula">h(k, i) = (h₁(k) + i·h₂(k)) mod m</div>
+          <div class="mini" id="miniDouble"></div>
+          <ul class="pros-cons">
+            <li class="pro">Adım büyüklüğü anahtara göre değişir</li>
+            <li class="pro">Birincil <b>ve</b> ikincil kümelenmeyi azaltır</li>
+            <li class="con">İkinci hash hesabı gerekir</li>
+          </ul>
+          <button class="btn ghost sm" data-try="double">Simülatörde dene →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 04 SİMÜLATÖR ================= -->
+    <section id="simulator" class="section reveal">
+      <h2><span class="num">04</span> Hash Tablosu Simülatörü</h2>
+      <p class="section-lead">Yöntemi seç, anahtar ekle / ara / sil. Her sonda adımının hesabı sağdaki panelde canlı olarak gösterilir.
+        <b>Adım adım mod</b>'u açarsan her adımda <i>Sonraki Adım</i> butonuna basman beklenir.</p>
+
+      <div class="sim-controls card">
+        <div class="ctrl-row">
+          <label>Yöntem
+            <select id="simMethod">
+              <option value="chaining">Ayrı Zincirleme</option>
+              <option value="linear">Doğrusal Sondalama</option>
+              <option value="quadratic">Karesel Sondalama</option>
+              <option value="double" selected>Double Hashing</option>
+            </select>
+          </label>
+          <label>Tablo boyutu m
+            <select id="simM">
+              <option value="7">7 (asal)</option>
+              <option value="10">10 (asal değil)</option>
+              <option value="11" selected>11 (asal)</option>
+              <option value="12">12 (asal değil)</option>
+              <option value="13">13 (asal)</option>
+              <option value="17">17 (asal)</option>
+              <option value="19">19 (asal)</option>
+              <option value="23">23 (asal)</option>
+            </select>
+          </label>
+          <label id="rWrap">R (h₂ için asal, R &lt; m)
+            <select id="simR"></select>
+          </label>
+          <label>Anahtar
+            <input type="number" id="simKey" value="25" min="0" max="9999">
+          </label>
+        </div>
+        <div class="ctrl-row">
+          <button class="btn primary" id="btnInsert">➕ Ekle</button>
+          <button class="btn cyan" id="btnSearch">🔍 Ara</button>
+          <button class="btn red" id="btnDelete">🗑 Sil</button>
+          <button class="btn ghost" id="btnRandom">🎲 Rastgele Ekle</button>
+          <button class="btn ghost" id="btnPreset">📘 Örnek Senaryo</button>
+          <button class="btn ghost" id="btnClear">♻ Temizle</button>
+        </div>
+        <div class="ctrl-row">
+          <label class="speed">Hız
+            <input type="range" id="simSpeed" min="0.25" max="3" step="0.25" value="1">
+            <span id="speedVal">1x</span>
+          </label>
+          <label class="switch"><input type="checkbox" id="stepMode"><span class="slider"></span> Adım adım mod</label>
+          <button class="btn amber" id="btnNext" disabled>⏭ Sonraki Adım</button>
+        </div>
+        <div class="method-info" id="methodInfo"></div>
+      </div>
+
+      <div class="sim-layout">
+        <div class="card sim-stage-card">
+          <div class="sim-stage" id="simStage">
+            <div class="token-home" id="tokenHome">GİRİŞ</div>
+            <div class="sim-table" id="simTable"></div>
+            <div class="token" id="simToken"></div>
+          </div>
+          <div class="stats" id="simStats">
+            <div class="stat"><span class="s-lbl">Eleman (n)</span><span class="s-val" id="stN">0</span></div>
+            <div class="stat"><span class="s-lbl">Boyut (m)</span><span class="s-val" id="stM">11</span></div>
+            <div class="stat"><span class="s-lbl">Doluluk α</span><span class="s-val" id="stA">0.00</span></div>
+            <div class="stat"><span class="s-lbl">Ort. sonda</span><span class="s-val" id="stP">–</span></div>
+          </div>
+          <div class="load-bar"><div class="load-fill" id="loadFill"></div></div>
+        </div>
+        <div class="sim-side">
+          <div class="card">
+            <div class="panel-title">🧮 Hesaplama</div>
+            <div class="formula-box" id="formulaBox"><div class="f-empty">Bir işlem başlatın…</div></div>
+          </div>
+          <div class="card">
+            <div class="panel-title">📜 İşlem Günlüğü</div>
+            <ul class="log" id="simLog"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 05 DOUBLE HASHING ================= -->
+    <section id="double" class="section reveal">
+      <h2><span class="num">05</span> Double Hashing — Derinlemesine</h2>
+
+      <div class="two-col">
+        <div class="text">
+          <p>Double hashing'de iki hash fonksiyonu kullanılır. Birincisi <b>başlangıç adresini</b>,
+            ikincisi ise çakışma olduğunda <b>kaç hücre atlayacağımızı (adım büyüklüğü)</b> belirler.</p>
+          <div class="formula-stack">
+            <div class="fs-row"><span class="fs-tag t1">h₁</span><code>h₁(k) = k mod m</code><span class="fs-note">başlangıç</span></div>
+            <div class="fs-row"><span class="fs-tag t2">h₂</span><code>h₂(k) = R − (k mod R)</code><span class="fs-note">adım</span></div>
+            <div class="fs-row main"><span class="fs-tag t3">h</span><code>h(k, i) = (h₁(k) + i · h₂(k)) mod m</code><span class="fs-note">i = 0,1,2…</span></div>
+          </div>
+          <h3 class="sub">Altın Kurallar</h3>
+          <div class="rules">
+            <div class="rule"><span class="r-n">1</span><div><b>h₂(k) asla 0 olmamalı.</b> Yoksa (h₁ + i·0) hep aynı hücreyi verir. <code>R − (k mod R)</code> her zaman 1…R arasındadır ✔</div></div>
+            <div class="rule"><span class="r-n">2</span><div><b>h₂(k) ile m aralarında asal olmalı.</b> Böylece sonda dizisi tablodaki <i>tüm</i> hücreleri gezer.</div></div>
+            <div class="rule"><span class="r-n">3</span><div><b>m asal seçilir</b>, R de m'den küçük bir asal seçilir. m asalsa 2. kural kendiliğinden sağlanır.</div></div>
+            <div class="rule"><span class="r-n">4</span><div><b>Silmede tombstone (DEL)</b> kullanılır; aksi hâlde arama yarıda kesilir.</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="panel-title">🔍 Neden kümelenme azalır?</div>
+          <p class="small-text">Üç anahtarın <b>hepsi aynı h₁ = 3</b> değerine sahip (m = 11). Linear/quadratic'te hepsi aynı yolu izler,
+            double hashing'de her biri <b>farklı bir adımla</b> zıplar.</p>
+          <div class="cluster-demo" id="clusterDemo">
+            <div class="cd-row"><span class="cd-lbl">Linear</span><div class="cd-cells" data-kind="linear"></div></div>
+            <div class="cd-row"><span class="cd-lbl">Double</span><div class="cd-cells" data-kind="double"></div></div>
+          </div>
+          <div class="cd-legend">
+            <span><i class="dot k1"></i>14 (h₂=7)</span>
+            <span><i class="dot k2"></i>25 (h₂=3)</span>
+            <span><i class="dot k3"></i>36 (h₂=6)</span>
+          </div>
+          <div class="center"><button class="btn primary sm" id="cdRun">▶ Karşılaştır</button></div>
+        </div>
+      </div>
+
+      <!-- Örnek tablo -->
+      <div class="card worked">
+        <div class="panel-title">📘 Çözümlü Örnek — m = 11, R = 7</div>
+        <p class="small-text">Sırasıyla <b>14, 17, 25, 37, 34, 16, 26</b> anahtarlarını ekleyelim. Satırlar tek tek açılır.</p>
+        <div class="table-wrap">
+          <table class="wtable" id="workedTable">
+            <thead><tr><th>k</th><th>h₁ = k mod 11</th><th>h₂ = 7 − (k mod 7)</th><th>Sonda dizisi</th><th>Sonuç</th></tr></thead>
+            <tbody>
+              <tr><td>14</td><td>3</td><td>7</td><td><span class="ok">3</span></td><td>3 ✔</td></tr>
+              <tr><td>17</td><td>6</td><td>4</td><td><span class="ok">6</span></td><td>6 ✔</td></tr>
+              <tr><td>25</td><td>3</td><td>3</td><td><span class="bad">3</span> → <span class="bad">6</span> → <span class="ok">9</span></td><td>9 (2 çakışma)</td></tr>
+              <tr><td>37</td><td>4</td><td>5</td><td><span class="ok">4</span></td><td>4 ✔</td></tr>
+              <tr><td>34</td><td>1</td><td>1</td><td><span class="ok">1</span></td><td>1 ✔</td></tr>
+              <tr><td>16</td><td>5</td><td>5</td><td><span class="ok">5</span></td><td>5 ✔</td></tr>
+              <tr><td>26</td><td>4</td><td>2</td><td><span class="bad">4</span> → <span class="bad">6</span> → <span class="ok">8</span></td><td>8 (2 çakışma)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="final-row" id="workedFinal"></div>
+        <div class="center gap">
+          <button class="btn ghost" id="workedReveal">▶ Satırları Aç</button>
+          <button class="btn primary" id="workedPlay">🎬 Bu örneği simülatörde oynat</button>
+        </div>
+      </div>
+
+      <!-- Probe visualizer -->
+      <div class="card pv-card">
+        <div class="panel-title">🌀 Sonda Dizisi Görselleştirici — tüm hücreler geziliyor mu?</div>
+        <div class="pv-layout">
+          <div class="pv-controls">
+            <label>Anahtar k <input type="number" id="pvKey" value="25" min="0"></label>
+            <label>m (tablo boyutu) <input type="number" id="pvM" value="11" min="3" max="29"></label>
+            <label>R <input type="number" id="pvR" value="7" min="2" max="28"></label>
+            <button class="btn primary" id="pvRun">▶ Diziyi Çiz</button>
+            <div class="pv-presets">
+              <span>Hazır örnekler:</span>
+              <button class="chip-btn" data-pv="25,11,7">✅ m=11 (asal)</button>
+              <button class="chip-btn" data-pv="40,13,11">✅ m=13 (asal)</button>
+              <button class="chip-btn" data-pv="2,10,7">❌ m=10, h₂=5</button>
+              <button class="chip-btn" data-pv="15,12,7">❌ m=12, h₂=6</button>
+            </div>
+            <div class="pv-info" id="pvInfo"></div>
+          </div>
+          <div class="pv-svg-wrap">
+            <svg id="pvSvg" viewBox="0 0 420 420"></svg>
+          </div>
+        </div>
+        <div class="pv-chips" id="pvChips"></div>
+      </div>
+    </section>
+
+    <!-- ================= 06 KARŞILAŞTIRMA ================= -->
+    <section id="karsilastirma" class="section reveal">
+      <h2><span class="num">06</span> Yöntemlerin Yarışı: Kümelenme Testi</h2>
+      <p class="section-lead">Aynı rastgele anahtarlar üç tabloya aynı anda eklenir. Hücre rengi, o anahtarın kaç denemede yerleştiğini gösterir:
+        <span class="heat-legend"><i class="h1"></i>1 <i class="h2"></i>2 <i class="h3"></i>3–4 <i class="h4"></i>5+</span></p>
+      <div class="card">
+        <div class="ctrl-row">
+          <label>m <select id="cmpM"><option>31</option><option selected>41</option><option>53</option></select></label>
+          <label class="speed">Hedef doluluk α <input type="range" id="cmpAlpha" min="0.3" max="0.95" step="0.05" value="0.8"> <span id="cmpAlphaVal">0.80</span></label>
+          <button class="btn primary" id="cmpRun">🏁 Yarışı Başlat</button>
+        </div>
+        <div class="cmp-rows" id="cmpRows"></div>
+        <div class="cmp-note">💡 Doluluk arttıkça doğrusal sondalamada <b>uzun kırmızı bloklar</b> (birincil kümelenme) oluştuğuna, double hashing'in ise daha dağınık ve daha az sondayla çalıştığına dikkat et.</div>
+      </div>
+    </section>
+
+    <!-- ================= 07 QUIZ ================= -->
+    <section id="quiz" class="section reveal">
+      <h2><span class="num">07</span> Kendini Test Et</h2>
+      <div class="two-col top">
+        <div class="card">
+          <div class="panel-title">✍️ Uygulama: Double Hashing ile Ekle</div>
+          <div id="prDesc" class="pr-desc"></div>
+          <div class="pr-table" id="prTable"></div>
+          <div class="pr-inputs">
+            <label>h₁(k) = <input type="number" id="prH1"></label>
+            <label>h₂(k) = <input type="number" id="prH2"></label>
+            <label>Yerleşeceği indeks = <input type="number" id="prIdx"></label>
+          </div>
+          <div class="center gap">
+            <button class="btn primary" id="prCheck">✔ Kontrol Et</button>
+            <button class="btn ghost" id="prNew">🔄 Yeni Soru</button>
+          </div>
+          <div class="pr-feedback" id="prFeedback"></div>
+        </div>
+        <div class="card">
+          <div class="panel-title">🧠 Çoktan Seçmeli <span class="score" id="quizScore">0 / 0</span></div>
+          <div id="quizBox"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>HashLab · Veri Yapıları dersi için hazırlanmıştır. İnternet bağlantısı gerektirmez — <code>index.html</code> dosyasını tarayıcıda açman yeterli.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

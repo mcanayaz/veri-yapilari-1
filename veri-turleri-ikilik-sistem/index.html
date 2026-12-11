@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veri Turleri ve Ikilik Sistem | Ders Sunumu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="bitCanvas" aria-hidden="true"></canvas>
+
+  <main class="deck" aria-label="Veri turleri ve ikilik sistem sunumu">
+    <aside class="rail">
+      <div class="brand">
+        <span class="brand-mark">01</span>
+        <div>
+          <strong>Veri Turleri</strong>
+          <small>Bellek ve Binary</small>
+        </div>
+      </div>
+      <nav id="topicNav" class="topic-nav" aria-label="Konu listesi"></nav>
+    </aside>
+
+    <section class="stage">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow">Ders sunumu</span>
+          <h1 id="slideTitle">Veri, bellek ve ikilik sistem</h1>
+        </div>
+        <div class="counter">
+          <span id="currentSlide">01</span>
+          <span>/</span>
+          <span id="totalSlides">14</span>
+        </div>
+      </header>
+
+      <div id="slides" class="slides">
+        <article class="slide active" data-visual="bits">
+          <div class="slide-copy">
+            <span class="tag">Buyuk resim</span>
+            <h2>Bilgisayar her seyi sayilar ve bitler uzerinden temsil eder.</h2>
+            <p>Metin, resim, ses, sayi ve mantiksal kararlar bellekte 0 ve 1 dizileri olarak tutulur. Veri turleri, bu bitlerin nasil okunacagini anlatan sozlesmedir.</p>
+            <ul>
+              <li>Bit: 0 veya 1 degeri</li>
+              <li>Byte: genellikle 8 bit</li>
+              <li>Veri turu: bellekteki bitlerin yorumu</li>
+              <li>Bellek: programin gecici calisma alani</li>
+            </ul>
+          </div>
+          <div class="visual bits-visual">
+            <span>1</span><span>0</span><span>1</span><span>1</span><span>0</span><span>0</span><span>1</span><span>0</span>
+          </div>
+        </article>
+
+        <article class="slide" data-visual="scale">
+          <div class="slide-copy">
+            <span class="tag">Olcu birimleri</span>
+            <h2>Bitler birleserek byte, kilobyte, megabyte ve daha buyuk alanlari olusturur.</h2>
+            <p>Bir karakter, bir tam sayi veya bir renk degeri bellekte belirli sayida byte kaplar. Veri miktari arttikca bellek kullanimi ve performans etkilenir.</p>
+            <ul>
+              <li>1 byte = 8 bit</li>
+              <li>KB, MB, GB veri buyuklugunu anlatir</li>
+              <li>Her degisken bellekte yer ayirir</li>
+              <li>Alan secimi program verimliligini etkiler</li>
+            </ul>
+          </div>
+          <div class="visual scale-visual">
+            <b>bit</b><b>byte</b><b>KB</b><b>MB</b><b>GB</b>
+          </div>
+        </article>
+
+        <article class="slide" data-visual="int">
+          <div class="slide-copy">
+            <span class="tag">Tam sayilar</span>
+            <h2>Integer turleri kesirsiz sayilari saklamak icin kullanilir.</h2>
+            <p>Yas, adet, puan, stok miktari ve sira numarasi gibi degerlerde tam sayilar tercih edilir. Dil ve platforma gore alan farkli olabilir.</p>
+            <ul>
+              <li>byte: genellikle 1 byte</li>
+              <li>short: genellikle 2 byte</li>
+              <li>int: genellikle 4 byte</li>
+              <li>long: genellikle 8 byte</li>
+            </ul>
+          </div>
+          <div class="visual memory-visual">
+            <span>00000000</span><span>00000000</span><span>00000000</span><span>00101010</span>
+          </div>
+        </article>
+
+        <article class="slide" data-visual="signed">
+          <div class="slide-copy">
+            <span class="tag">Isaretli sayilar</span>
+            <h2>Pozitif ve negatif sayilar bellekte isaret bilgisiyle temsil edilir.</h2>
+            <p>Signed ve unsigned ayrimi, ayni bit sayisiyla hangi sayi araliginin temsil edilecegini degistirir. Negatif sayilar icin modern sistemlerde genellikle two's complement kullanilir.</p>
+            <ul>
+              <li>unsigned: sadece 0 ve pozitif sayilar</li>
+              <li>signed: negatif ve pozitif sayilar</li>
+              <li>8 bit unsigned: 0 ile 255 arasi</li>
+              <li>8 bit signed: yaklasik -128 ile 127 arasi</li>
+            </ul>
+          </div>
+          <div class="visual signed-visual">
+            <b>-</b><span>1</span><span>0</span><span>1</span><span>0</span><span>1</span><span>0</span><span>1</span>
+          </div>
+        </article>
+
+        <article class="slide" data-visual="float">
+          <div class="slide-copy">
+            <span class="tag">Ondalik sayilar</span>
+            <h2>Float ve double kesirli sayilari yaklasik olarak saklar.</h2>
+            <p>Hava sicakligi, fiyat, oran, mesafe ve fiziksel olcumlerde ondalik sayilar gerekir. Fakat her ondalik deger ikilik sistemde kusursuz temsil edilemez.</p>
+            <ul>
+              <li>float: genellikle 4 byte</li>
+              <li>double: genellikle 8 byte</li>
+              <li>Hassasiyet arttikca bellek alani artar</li>
+              <li>Para islemlerinde dikkatli kullanilmalidir</li>
+            </ul>
+          </div>
+          <div class="visual float-visual">
+            <span>sign</span><span>exponent</span><span>mantissa</span>
+          </div>
+        </article>
+
+        <article class="slide" data-visual="char">
+          <div class="slide-copy">
+            <span class="tag">Karakterler</span>
+            <h2>Karakterler de aslinda sayisal kodlarla saklanir.</h2>
+            <p>Bilgisayar A harfini harf olarak degil, bir karakter kodu olarak tutar. ASCII ve Unicode gibi standartlar bu kodlamayi ortak hale getirir.</p>
+            <ul>
+              <li>ASCII: temel karakterler icin 1 byte civari</li>
+              <li>Unicode: cok dilli karakter destegi</li>
+              <li>char: tek karakteri temsil eder</li>
+              <li>String: karakterlerin sirali koleksiyonu</li>
+            </ul>
+          </div>
+          <div class="visual char-visual">
+            <b>A</b><i>65</i><span>01000001</span>
+          </div>
+        </article>
+
+        <article class="slide" data-visual="bool">
+          <div class="slide-copy">
+            <span class="tag">Mantiksal tur</span>
+            <h2>Boolean sadece dogru veya yanlis bilgisini temsil eder.</h2>
+            <p>Kapi acik mi, kullanici giris yapti mi, urun stokta mi gibi kararlar boolean ile modellenir. Teoride 1 bit yeterlidir, pratikte dil ve sistem daha fazla alan ayirabilir.</p>
+            <ul>
+              <li>true / false</li>
+              <li>Karar yapilarinin temelidir</li>
+              <li>Kosul kontrolunde kullanilir</li>
+              <li>Bayrak degiskenler icin uygundur</li>
+            </ul>
+          </div>
+          <div class="visual bool-visual">
+            <span>false</span><b></b><span>true</span>
+          </div>
+        </article>
+
+        <article class="slide" data-visual="memory">
+          <div class="slide-copy">
+            <span class="tag">Bellekte nerede tutulur?</span>
+            <h2>Degiskenler program calisirken farkli bellek bolgelerinde yasayabilir.</h2>
+            <p>Basit yerel degiskenler genellikle stack uzerinde, dinamik olusturulan nesneler heap uzerinde tutulur. Global ve statik veriler programin ayri veri bolgelerinde bulunur.</p>
+            <ul>
+              <li>Stack: fonksiyon cagirilari ve yerel degiskenler</li>
+              <li>Heap: dinamik ayrilan nesneler</li>
+              <li>Data segment: global/statik veriler</li>
+              <li>Code segment: calistirilacak komutlar</li>
+            </ul>
+          </div>
+          <div class="visual zones-visual">
+            <span>Code</span><span>Data</span><span>Heap</span><span>Stack</span>
+          </div>
+        </article>
+
+        <article class="slide" data-visual="stackheap">
+          <div class="slide-copy">
+            <span class="tag">Stack ve heap</span>
+            <h2>Stack hizli ve duzenli, heap daha esnek ama yonetimi daha maliyetlidir.</h2>
+            <p>Fonksiyon bitince stack alani otomatik bosalir. Heap uzerindeki veriler ise programin ihtiyacina gore olusturulur ve yonetilir.</p>
+            <ul>
+              <li>Stack: LIFO mantigiyla calisir</li>
+              <li>Heap: dinamik bellek icin kullanilir</li>
+              <li>Referans/pointer heapteki nesneyi gosterebilir</li>
+              <li>Bellek sizintisi riski heap tarafinda belirir</li>
+            </ul>
+          </div>
+          <div class="visual stackheap-visual">
+            <div><b>Stack</b><span>x=12</span><span>y=4</span></div>
+            <div><b>Heap</b><span>object</span><span>array</span></div>
+          </div>
+        </article>
+
+        <article class="slide" data-visual="binary">
+          <div class="slide-copy">
+            <span class="tag">Ikilik sistem</span>
+            <h2>Binary sistemde her basamak 2'nin bir kuvvetini temsil eder.</h2>
+            <p>Onluk sistemde basamaklar 1, 10, 100 diye buyurken ikilik sistemde 1, 2, 4, 8, 16 diye buyur. 1011 sayisi 8 + 0 + 2 + 1 anlamina gelir.</p>
+            <ul>
+              <li>1011(2) = 11(10)</li>
+              <li>Sagdan sola basamak degeri artar</li>
+              <li>Her bit 0 ise katkisi yok, 1 ise degeri eklenir</li>
+              <li>Bilgisayar devreleri iki durumla calisir</li>
+            </ul>
+          </div>
+          <div class="visual binary-visual">
+            <span>8</span><span>4</span><span>2</span><span>1</span>
+            <b>1</b><b>0</b><b>1</b><b>1</b>
+          </div>
+        </article>
+
+        <article class="slide" data-visual="convert">
+          <div class="slide-copy">
+            <span class="tag">Donusum</span>
+            <h2>Onluk sayiyi ikilik sisteme cevirmek bolme veya basamak secme ile yapilir.</h2>
+            <p>13 sayisini dusunelim: 8 kullanilir, 4 kullanilir, 2 kullanilmaz, 1 kullanilir. Bu nedenle 13 sayisi ikilik sistemde 1101 olarak yazilir.</p>
+            <ul>
+              <li>En buyuk 2 kuvvetinden basla</li>
+              <li>Kullanilan basamaga 1 yaz</li>
+              <li>Kalan deger icin devam et</li>
+              <li>13(10) = 1101(2)</li>
+            </ul>
+          </div>
+          <div class="visual convert-visual">
+            <span>13</span><i></i><b>1101</b>
+          </div>
+        </article>
+
+        <article class="slide" data-visual="ops">
+          <div class="slide-copy">
+            <span class="tag">Bit islemleri</span>
+            <h2>AND, OR, XOR ve NOT islemleri bit seviyesinde karar uretir.</h2>
+            <p>Yetki kontrolu, maskeleme, renk kanallari, sikistirma ve dusuk seviye sistemlerde bit islemleri cok kullanilir.</p>
+            <ul>
+              <li>AND: ikisi de 1 ise 1</li>
+              <li>OR: en az biri 1 ise 1</li>
+              <li>XOR: farkliysa 1</li>
+              <li>NOT: biti tersine cevirir</li>
+            </ul>
+          </div>
+          <div class="visual ops-visual">
+            <span>1010</span><b>AND</b><span>1100</span><i>1000</i>
+          </div>
+        </article>
+
+        <article class="slide" data-visual="overflow">
+          <div class="slide-copy">
+            <span class="tag">Sinirlar</span>
+            <h2>Her veri turunun saklayabilecegi deger araligi sinirlidir.</h2>
+            <p>Yeterli bit yoksa tasma olur. 8 bit unsigned bir alanda 255'ten sonra 256 degeri ayni sekilde saklanamaz; bu durum hatali sonuclara yol acabilir.</p>
+            <ul>
+              <li>Kucuk tur daha az bellek kullanir</li>
+              <li>Buyuk tur daha genis aralik sunar</li>
+              <li>Overflow: deger siniri asar</li>
+              <li>Hata bulmasi zor problemlere neden olabilir</li>
+            </ul>
+          </div>
+          <div class="visual overflow-visual">
+            <span>255</span><i>+1</i><b>0?</b>
+          </div>
+        </article>
+
+        <article class="slide" data-visual="table">
+          <div class="slide-copy">
+            <span class="tag">Ozet tablo</span>
+            <h2>Dogru veri turu, dogru anlam ve yeterli alan secimidir.</h2>
+            <p>Veri turu secerken sadece sayi mi metin mi diye dusunmek yetmez. Deger araligi, hassasiyet, bellek maliyeti ve kullanim amaci birlikte degerlendirilir.</p>
+            <ul>
+              <li>Yas/adet: int</li>
+              <li>Fiyat/oran: double veya decimal yaklasimi</li>
+              <li>Karar: boolean</li>
+              <li>Metin: char ve string</li>
+            </ul>
+          </div>
+          <div class="visual table-visual">
+            <span>int - adet</span><span>double - olcum</span><span>bool - karar</span><span>char - karakter</span><span>string - metin</span>
+          </div>
+        </article>
+
+        <article class="slide" data-visual="project">
+          <div class="slide-copy">
+            <span class="tag">Mini etkinlik</span>
+            <h2>Bir ogrenci kayit ekranindaki her alan icin veri turu secin.</h2>
+            <p>Ogrenci no, ad soyad, dogum yili, not ortalamasi, aktif kayit durumu ve danisman bilgisi icin uygun veri turlerini ve bellekte nerede tutulabileceklerini tartisin.</p>
+            <ul>
+              <li>Ogrenci no: int veya string?</li>
+              <li>Ad soyad: string</li>
+              <li>Not ortalamasi: float/double</li>
+              <li>Aktif mi: boolean</li>
+              <li>Nesne bilgileri: heap uzerinde tutulabilir</li>
+            </ul>
+          </div>
+          <div class="visual project-visual">
+            <span>id</span><span>name</span><span>year</span><span>gpa</span><span>active</span>
+          </div>
+        </article>
+      </div>
+
+      <footer class="controls">
+        <button id="prevBtn" type="button" aria-label="Onceki slayt">&lt;</button>
+        <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+        <button id="nextBtn" type="button" aria-label="Sonraki slayt">&gt;</button>
+      </footer>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

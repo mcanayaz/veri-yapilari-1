@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Big-O, Omega ve Theta | İspatlı Anlatım</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <main class="site">
+    <aside class="sidebar">
+      <div class="brand">
+        <span>Θ</span>
+        <div>
+          <strong>Asimptotik Notasyon</strong>
+          <small>Big-O, Omega, Theta</small>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Sayfa bölümleri">
+        <a href="#overview">Genel Bakış</a>
+        <a href="#definitions">Tanımlar</a>
+        <a href="#proof-lab">İspat Laboratuvarı</a>
+        <a href="#examples">Örnek İspatlar</a>
+        <a href="#mistakes">Sık Hatalar</a>
+        <a href="#practice">Alıştırma</a>
+      </nav>
+    </aside>
+
+    <section class="content">
+      <header class="hero" id="overview">
+        <span class="eyebrow">Algoritma Analizi</span>
+        <h1>Big-O, Omega ve Theta notasyonlarını ispat mantığıyla öğren.</h1>
+        <p>Bu site, algoritmaların büyüme davranışını sadece ezberle değil, matematiksel sınır fikriyle anlatır. Amaç, bir fonksiyonun neden O, Ω veya Θ sınıfında olduğunu adım adım göstermek.</p>
+        <div class="hero-actions">
+          <a href="#proof-lab">İspat seç</a>
+          <a href="#definitions">Tanımları gör</a>
+        </div>
+      </header>
+
+      <section class="notation-grid" id="definitions">
+        <article class="notation-card big-o">
+          <span>O</span>
+          <h2>Big-O: Üst Sınır</h2>
+          <p>Algoritmanın çalışma zamanı yeterince büyük n değerlerinde belirli bir fonksiyondan daha hızlı büyümez.</p>
+          <code>T(n) ≤ c · g(n), n ≥ n₀</code>
+          <ul>
+            <li>En kötü durum analizinde çok kullanılır.</li>
+            <li>“Bundan daha kötü büyümez” fikrini verir.</li>
+            <li>Örnek: 3n² + 2n + 5 = O(n²)</li>
+          </ul>
+        </article>
+
+        <article class="notation-card omega">
+          <span>Ω</span>
+          <h2>Omega: Alt Sınır</h2>
+          <p>Algoritmanın çalışma zamanı yeterince büyük n değerlerinde belirli bir fonksiyondan daha yavaş büyümez.</p>
+          <code>T(n) ≥ c · g(n), n ≥ n₀</code>
+          <ul>
+            <li>En iyi durum veya garanti edilen alt maliyet için kullanılır.</li>
+            <li>“En az bu kadar iş gerekir” fikrini verir.</li>
+            <li>Örnek: 3n² + 2n + 5 = Ω(n²)</li>
+          </ul>
+        </article>
+
+        <article class="notation-card theta">
+          <span>Θ</span>
+          <h2>Theta: Sıkı Sınır</h2>
+          <p>Fonksiyon hem üstten hem alttan aynı büyüme sınıfıyla sınırlandırılabiliyorsa Theta kullanılır.</p>
+          <code>c₁g(n) ≤ T(n) ≤ c₂g(n), n ≥ n₀</code>
+          <ul>
+            <li>Fonksiyonun gerçek büyüme sınıfını söyler.</li>
+            <li>Big-O ve Omega aynı sınıftaysa Theta elde edilir.</li>
+            <li>Örnek: 3n² + 2n + 5 = Θ(n²)</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="proof-lab" id="proof-lab">
+        <div class="section-head">
+          <span class="eyebrow">Etkileşimli bölüm</span>
+          <h2>İspat Laboratuvarı</h2>
+          <p>Bir örnek seç. Site, hangi notasyonun nasıl ispatlandığını c ve n₀ değerleriyle adım adım göstersin.</p>
+        </div>
+
+        <div class="lab-layout">
+          <article class="chooser">
+            <label>
+              <span>Fonksiyon seç</span>
+              <select id="caseSelect"></select>
+            </label>
+            <label>
+              <span>n değeri</span>
+              <input id="nInput" type="number" min="1" max="100000" value="10">
+            </label>
+            <div class="result-card">
+              <strong id="selectedClaim">3n² + 2n + 5 = Θ(n²)</strong>
+              <span id="numericCheck">n=10 için kontrol hazır.</span>
+            </div>
+          </article>
+
+          <article class="proof-panel">
+            <div class="panel-title">
+              <span>İspat adımları</span>
+              <button id="playProofBtn" type="button">Adım adım oynat</button>
+            </div>
+            <div id="proofSteps" class="proof-steps"></div>
+          </article>
+        </div>
+
+        <article class="chart-panel">
+          <div class="panel-title">
+            <span>Grafik sezgisi</span>
+            <small id="chartLabel">T(n), alt ve üst sınırlar</small>
+          </div>
+          <canvas id="chartCanvas" width="900" height="360"></canvas>
+        </article>
+      </section>
+
+      <section class="examples" id="examples">
+        <div class="section-head">
+          <span class="eyebrow">Klasik ispatlar</span>
+          <h2>Derste kullanılabilecek örnekler</h2>
+        </div>
+
+        <div class="example-list">
+          <article>
+            <h3>Örnek 1: 2n + 5 = O(n)</h3>
+            <p>n ≥ 5 için 5 ≤ n olur. Bu durumda 2n + 5 ≤ 2n + n = 3n. c=3 ve n₀=5 seçilirse Big-O tanımı sağlanır.</p>
+          </article>
+          <article>
+            <h3>Örnek 2: n(n+1)/2 = O(n²)</h3>
+            <p>n(n+1)/2 = n²/2 + n/2. n ≥ 1 için n/2 ≤ n²/2 olduğu için toplam ≤ n² olur. c=1, n₀=1 yeterlidir.</p>
+          </article>
+          <article>
+            <h3>Örnek 3: 5n² - 3n = Ω(n²)</h3>
+            <p>n ≥ 1 için 3n ≤ 3n² olur. 5n² - 3n ≥ 5n² - 3n² = 2n². c=2, n₀=1 seçilebilir.</p>
+          </article>
+          <article>
+            <h3>Örnek 4: 3n² + 2n + 5 = Θ(n²)</h3>
+            <p>Alt sınır için T(n) ≥ 3n². Üst sınır için n ≥ 1 olduğunda 2n ≤ 2n² ve 5 ≤ 5n², dolayısıyla T(n) ≤ 10n². Böylece Θ(n²).</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="mistakes" id="mistakes">
+        <div>
+          <span class="eyebrow">Sık hatalar</span>
+          <h2>Notasyon kullanırken dikkat et</h2>
+        </div>
+        <ul>
+          <li><strong>O(2n²) yazma:</strong> sabit katsayı atılır, O(n²) yazılır.</li>
+          <li><strong>O(n²+n) yazma:</strong> baskın terim kalır, O(n²) yazılır.</li>
+          <li><strong>Big-O ile Theta'yı karıştırma:</strong> Big-O sadece üst sınırdır; sıkı sınır söylemek için Θ gerekir.</li>
+          <li><strong>Küçük n değerine aldanma:</strong> asimptotik analiz yeterince büyük n davranışına bakar.</li>
+        </ul>
+      </section>
+
+      <section class="practice" id="practice">
+        <div class="section-head">
+          <span class="eyebrow">Alıştırma</span>
+          <h2>Öğrenciler için sınıf içi çalışma</h2>
+        </div>
+        <div class="practice-grid">
+          <article>
+            <strong>1</strong>
+            <p>7n + 12 fonksiyonunun O(n), Ω(n) ve Θ(n) olduğunu c ve n₀ seçerek gösterin.</p>
+          </article>
+          <article>
+            <strong>2</strong>
+            <p>4n² + 9n + 20 fonksiyonu için Θ(n²) ispatı yapın.</p>
+          </article>
+          <article>
+            <strong>3</strong>
+            <p>n log n + n fonksiyonunun neden O(n log n) olduğunu açıklayın.</p>
+          </article>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

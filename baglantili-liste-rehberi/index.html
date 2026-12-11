@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bağlantılı Liste Rehberi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <main class="site">
+    <aside class="sidebar">
+      <div class="brand">
+        <span>LL</span>
+        <div>
+          <strong>Bağlantılı Liste</strong>
+          <small>Çeşitler, işlemler, örnekler</small>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#hero">Giriş</a>
+        <a href="#types">Liste Çeşitleri</a>
+        <a href="#operations">Ekleme / Silme</a>
+        <a href="#simulator">Simülatör</a>
+        <a href="#usage">Nerelerde Kullanılır?</a>
+        <a href="#examples">Detaylı Örnekler</a>
+      </nav>
+    </aside>
+
+    <section class="content">
+      <header class="hero" id="hero">
+        <span class="eyebrow">Veri Yapıları</span>
+        <h1>Bağlantılı liste, veriyi düğümler ve bağlantılarla saklar.</h1>
+        <p>Diziler bellekte yan yana dururken, bağlantılı listelerde her düğüm kendi verisini ve sonraki düğümün adresini tutar. Bu yapı özellikle sık ekleme-silme yapılan yerlerde güçlüdür.</p>
+        <div class="hero-list">
+          <span>Veri</span><b>→</b><span>Adres</span><b>→</b><span>Sonraki düğüm</span>
+        </div>
+      </header>
+
+      <section class="compare">
+        <article>
+          <h2>Dizi ile farkı</h2>
+          <p>Dizide elemanlar indeksle hızlı bulunur; fakat araya ekleme veya silme sırasında eleman kaydırmak gerekir. Bağlantılı listede indeksle erişim yavaştır, ama düğüm biliniyorsa ekleme-silme bağlantı değiştirerek yapılır.</p>
+        </article>
+        <article>
+          <h2>Temel düğüm yapısı</h2>
+          <pre><code>class Node {
+  int data;
+  Node next;
+}</code></pre>
+        </article>
+      </section>
+
+      <section class="types" id="types">
+        <div class="section-head">
+          <span class="eyebrow">Tüm temel çeşitler</span>
+          <h2>Bağlantılı liste çeşitleri</h2>
+        </div>
+        <div class="type-grid">
+          <article>
+            <span>1</span>
+            <h3>Tek Yönlü Bağlantılı Liste</h3>
+            <p>Her düğüm sadece sonraki düğümü gösterir. Liste baştan sona doğru gezilir.</p>
+            <ul>
+              <li>Alan: data + next</li>
+              <li>Geriye doğru gezme yoktur</li>
+              <li>Basa ekleme O(1)</li>
+              <li>Arama O(n)</li>
+            </ul>
+            <div class="mini-list singly"><b>12</b><i></i><b>27</b><i></i><b>41</b></div>
+          </article>
+
+          <article>
+            <span>2</span>
+            <h3>Çift Yönlü Bağlantılı Liste</h3>
+            <p>Her düğüm hem önceki hem sonraki düğümü gösterir. İki yöne de gezilebilir.</p>
+            <ul>
+              <li>Alan: prev + data + next</li>
+              <li>Silme işlemi daha esnektir</li>
+              <li>Daha fazla bellek kullanır</li>
+              <li>Tarayıcı geri/ileri mantığına benzer</li>
+            </ul>
+            <div class="mini-list doubly"><b>Geri</b><i></i><b>Sayfa</b><i></i><b>İleri</b></div>
+          </article>
+
+          <article>
+            <span>3</span>
+            <h3>Dairesel Tek Yönlü Liste</h3>
+            <p>Son düğüm null yerine tekrar baş düğümü gösterir. Liste halka gibi davranır.</p>
+            <ul>
+              <li>Sonraki düğüm sürekli vardır</li>
+              <li>Tur bazlı işlemlerde kullanışlıdır</li>
+              <li>Baş düğümü takip etmek önemlidir</li>
+              <li>Round-robin planlama mantığına uygundur</li>
+            </ul>
+            <div class="circle-demo"><b>A</b><b>B</b><b>C</b><em></em></div>
+          </article>
+
+          <article>
+            <span>4</span>
+            <h3>Dairesel Çift Yönlü Liste</h3>
+            <p>Hem ileri hem geri bağlantılar daireseldir. Sonraki ve önceki yönlerde kesintisiz gezinme sağlar.</p>
+            <ul>
+              <li>Oynatma listeleri için uygundur</li>
+              <li>Önceki / sonraki işlemleri hızlıdır</li>
+              <li>Silme ve ekleme bağlantı güncellemesi ister</li>
+              <li>Daha karmaşık ama güçlüdür</li>
+            </ul>
+            <div class="circle-demo double"><b>Önceki</b><b>Şarkı</b><b>Sonraki</b><em></em></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="operations" id="operations">
+        <div class="section-head">
+          <span class="eyebrow">İşlemler</span>
+          <h2>Ekleme ve çıkarma işlemleri nasıl yapılır?</h2>
+          <p>Bağlantılı listede asıl olay veriyi taşımak değil, bağlantıları yeniden düzenlemektir.</p>
+        </div>
+
+        <div class="operation-grid">
+          <article>
+            <h3>Başa ekleme</h3>
+            <p>Yeni düğümün next bağlantısı eski baş düğümü gösterir. Sonra head yeni düğüme alınır.</p>
+            <pre><code>yeni.next = head;
+head = yeni;</code></pre>
+            <strong>O(1)</strong>
+          </article>
+          <article>
+            <h3>Sona ekleme</h3>
+            <p>Tail tutuluyorsa yeni düğüm tail.next yapılır ve tail güncellenir. Tail yoksa sona kadar gezmek gerekir.</p>
+            <pre><code>tail.next = yeni;
+tail = yeni;</code></pre>
+            <strong>O(1) veya O(n)</strong>
+          </article>
+          <article>
+            <h3>Araya ekleme</h3>
+            <p>Önce eklenecek yerin bir önceki düğümü bulunur. Yeni düğüm önce sonraki düğüme bağlanır, sonra önceki düğüm yeniye bağlanır.</p>
+            <pre><code>yeni.next = onceki.next;
+onceki.next = yeni;</code></pre>
+            <strong>Arama dahil O(n)</strong>
+          </article>
+          <article>
+            <h3>Silme</h3>
+            <p>Silinecek düğümün bir önceki düğümü bulunur. Önceki düğüm, silinenin sonrasına bağlanır.</p>
+            <pre><code>onceki.next = silinecek.next;</code></pre>
+            <strong>Arama dahil O(n)</strong>
+          </article>
+        </div>
+      </section>
+
+      <section class="simulator" id="simulator">
+        <div class="section-head">
+          <span class="eyebrow">Canlı örnek</span>
+          <h2>Ekleme ve çıkarma simülatörü</h2>
+          <p>Bir değer girip başa, sona veya seçilen indekse ekleyebilir; listedeki bir değeri çıkarabilirsin.</p>
+        </div>
+        <div class="sim-layout">
+          <article class="sim-controls">
+            <label>
+              <span>Değer</span>
+              <input id="valueInput" type="text" maxlength="8" value="35">
+            </label>
+            <label>
+              <span>İndeks</span>
+              <input id="indexInput" type="number" min="0" value="2">
+            </label>
+            <div class="buttons">
+              <button id="addHeadBtn" type="button">Başa ekle</button>
+              <button id="addTailBtn" type="button">Sona ekle</button>
+              <button id="insertBtn" type="button">İndekse ekle</button>
+              <button id="deleteBtn" type="button">Değeri sil</button>
+              <button id="resetBtn" type="button">Sıfırla</button>
+            </div>
+          </article>
+          <article class="sim-view">
+            <div id="linkedListView" class="linked-list-view"></div>
+            <div id="operationLog" class="operation-log"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="usage" id="usage">
+        <div class="section-head">
+          <span class="eyebrow">Güncel kullanım</span>
+          <h2>Bağlantılı listeler bugün nerelerde karşımıza çıkar?</h2>
+        </div>
+        <div class="usage-grid">
+          <article><h3>İşletim sistemleri</h3><p>Process listeleri, bellek blokları, görev kuyrukları ve bazı çekirdek veri yapılarında bağlantılı liste fikri kullanılır.</p></article>
+          <article><h3>Tarayıcı geçmişi</h3><p>Geri ve ileri gezme mantığı çift yönlü listeyle açıklanabilir: önceki sayfa ve sonraki sayfa bağlantıları tutulur.</p></article>
+          <article><h3>Müzik / video oynatma listeleri</h3><p>Sonraki şarkı, önceki şarkı, döngüye alma ve sıradan çıkarma işlemleri liste mantığıyla modellenebilir.</p></article>
+          <article><h3>Undo / redo sistemleri</h3><p>Metin editörlerinde yapılan işlemler zincir halinde tutulabilir. Geri alma ve yeniden yapma çift yönlü gezinmeye benzer.</p></article>
+          <article><h3>Hash tablolarında çakışma çözümü</h3><p>Separate chaining yönteminde aynı adrese düşen elemanlar bağlantılı liste gibi zincirlenebilir.</p></article>
+          <article><h3>Graf komşuluk listeleri</h3><p>Graf yapılarında her düğümün komşuları liste olarak tutulabilir. Modern uygulamalarda çoğu zaman dinamik diziler de kullanılır.</p></article>
+        </div>
+      </section>
+
+      <section class="examples" id="examples">
+        <div class="section-head">
+          <span class="eyebrow">Detaylı senaryolar</span>
+          <h2>Örneklerle düşünelim</h2>
+        </div>
+        <div class="example-grid">
+          <article>
+            <h3>Senaryo 1: Müzik listesinde şarkı silme</h3>
+            <p>Liste: A → B → C → D. C şarkısını silmek için B düğümünün next bağlantısı D’ye alınır. C artık zincirin dışında kalır.</p>
+            <code>B.next = C.next</code>
+          </article>
+          <article>
+            <h3>Senaryo 2: Tarayıcıda geri / ileri</h3>
+            <p>Her sayfa düğümü önceki ve sonraki sayfayı bilir. Geri tuşu prev bağlantısını, ileri tuşu next bağlantısını izler.</p>
+            <code>current = current.prev</code>
+          </article>
+          <article>
+            <h3>Senaryo 3: Round-robin işlem sırası</h3>
+            <p>İşlemci sırayla her göreve zaman verir. Son görevin ardından tekrar ilk göreve dönmek için dairesel liste fikri kullanılabilir.</p>
+            <code>current = current.next</code>
+          </article>
+          <article>
+            <h3>Senaryo 4: Hash çakışması</h3>
+            <p>Ali ve Ayşe aynı hash indeksine düşerse, tablo hücresinde bir zincir oluşur. Yeni kayıt zincirin başına veya sonuna eklenebilir.</p>
+            <code>bucket[i] → Ali → Ayşe</code>
+          </article>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

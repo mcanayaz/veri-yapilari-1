@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AVL Ağaçları — Döndürme, Ekleme ve Silme (Etkileşimli Ders)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-deco"></div>
+
+  <!-- ================= NAV ================= -->
+  <nav class="topnav">
+    <a class="brand" href="#giris"><span class="brand-ico">🌳</span> AVL Lab</a>
+    <div class="nav-links">
+      <a href="#neden">Neden AVL?</a>
+      <a href="#denge">Denge Faktörü</a>
+      <a href="#donusler">Döndürmeler</a>
+      <a href="#ekleme">Ekleme</a>
+      <a href="#silme">Silme</a>
+      <a href="#simulator">Simülatör</a>
+      <a href="#quiz">Test</a>
+    </div>
+  </nav>
+
+  <!-- ================= HERO ================= -->
+  <header class="hero" id="giris">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <span class="pill">Veri Yapıları · Lisans Dersi</span>
+        <h1>AVL Ağaçları<br><span class="grad">Kendini Dengeleyen Ağaç</span></h1>
+        <p class="lead">Adelson-Velsky ve Landis'in 1962'de önerdiği AVL ağacı, her ekleme ve silmeden sonra kendini
+          <b>döndürmelerle</b> yeniden dengeler. Böylece arama, ekleme ve silme her zaman <b>O(log n)</b> sürer.
+          Bu derste döndürmeleri, eklemeyi ve silmeyi adım adım, animasyonlarla öğreneceksin.</p>
+        <div class="hero-btns">
+          <a class="btn primary" href="#neden">Derse Başla ↓</a>
+          <a class="btn ghost" href="#simulator">Simülatöre Git</a>
+        </div>
+      </div>
+      <div class="hero-demo card">
+        <div class="hero-demo-title">Canlı: rastgele anahtarlar ekleniyor, ağaç kendini dengeliyor</div>
+        <svg id="heroSvg" class="tree-svg"></svg>
+        <div class="hero-caption" id="heroCaption">&nbsp;</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= 01 NEDEN ================= -->
+    <section id="neden" class="section reveal">
+      <h2><span class="num">01</span> Neden AVL Ağacına İhtiyaç Var?</h2>
+      <p class="section-lead">İkili arama ağacında (BST) arama süresi ağacın <b>yüksekliğine</b> bağlıdır. Anahtarlar
+        <b>sıralı</b> gelirse BST bir bağlı listeye dönüşür ve yükseklik <b>n</b> olur → arama <b>O(n)</b>.
+        AVL ağacı ise yüksekliği her zaman yaklaşık <b>1.44·log₂n</b> sınırında tutar.</p>
+      <div class="card">
+        <div class="center gap">
+          <button class="btn primary" id="cmpRun">▶ 10, 20, 30, 40, 50, 60, 70 sırayla ekle</button>
+          <button class="btn ghost" id="cmpRandom">🎲 Rastgele 9 anahtar</button>
+        </div>
+        <div class="cmp-grid">
+          <div class="cmp-box">
+            <div class="cmp-title">Normal BST <span class="tag red" id="bstH">yükseklik 0</span></div>
+            <svg id="bstSvg" class="tree-svg"></svg>
+            <div class="cmp-cap" id="bstCap">&nbsp;</div>
+          </div>
+          <div class="cmp-box">
+            <div class="cmp-title">AVL Ağacı <span class="tag green" id="avlH">yükseklik 0</span></div>
+            <svg id="avlSvg" class="tree-svg"></svg>
+            <div class="cmp-cap" id="avlCap">&nbsp;</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 02 DENGE ================= -->
+    <section id="denge" class="section reveal">
+      <h2><span class="num">02</span> Yükseklik ve Denge Faktörü</h2>
+      <div class="two-col">
+        <div class="text">
+          <p>Her düğüm için <b>denge faktörü (balance factor)</b> şöyle tanımlanır:</p>
+          <div class="formula-big">BF(n) = h(sol alt ağaç) − h(sağ alt ağaç)</div>
+          <p><b>AVL koşulu:</b> Ağaçtaki <u>her</u> düğüm için <b>BF ∈ {−1, 0, +1}</b> olmalıdır.</p>
+          <div class="bf-legend">
+            <div><span class="bfchip pos">+1</span> sol taraf 1 seviye daha uzun</div>
+            <div><span class="bfchip zero">0</span> iki taraf eşit</div>
+            <div><span class="bfchip neg">−1</span> sağ taraf 1 seviye daha uzun</div>
+            <div><span class="bfchip bad">±2</span> <b>DENGESİZ</b> → döndürme gerekir!</div>
+          </div>
+          <div class="info-box">
+            <b>Yükseklik kuralı (bu sitede):</b> boş ağaç h = 0, yaprak h = 1,<br>
+            h(n) = 1 + max(h(sol), h(sağ)). <i>(Bazı kitaplar boş = −1, yaprak = 0 alır; BF değerleri değişmez.)</i>
+          </div>
+        </div>
+        <div class="card">
+          <div class="panel-title">🔎 Denge faktörlerini aşağıdan yukarı hesaplayalım</div>
+          <svg id="bfSvg" class="tree-svg small"></svg>
+          <div class="calc-line" id="bfCalc">Butona bas: düğümler <b>postorder</b> (önce çocuklar) sırasıyla hesaplanacak.</div>
+          <div class="center"><button class="btn primary sm" id="bfRun">▶ BF'leri Hesapla</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 03 DÖNDÜRMELER ================= -->
+    <section id="donusler" class="section reveal">
+      <h2><span class="num">03</span> Dört Döndürme Durumu</h2>
+      <p class="section-lead">Dengesiz düğüme <b>z</b>, onun ağır taraftaki çocuğuna <b>y</b>, y'nin ağır taraftaki çocuğuna <b>x</b> diyelim.
+        T1…T4 aynı yükseklikteki alt ağaçlardır. Döndürmeden sonra <b>inorder sıra hiç değişmez</b>, yani ağaç hâlâ geçerli bir BST'dir.</p>
+
+      <div class="case-tabs" id="caseTabs">
+        <button class="case-tab active" data-case="LL"><b>LL</b><span>Sağa tek dönüş</span></button>
+        <button class="case-tab" data-case="RR"><b>RR</b><span>Sola tek dönüş</span></button>
+        <button class="case-tab" data-case="LR"><b>LR</b><span>Sol-Sağ çift dönüş</span></button>
+        <button class="case-tab" data-case="RL"><b>RL</b><span>Sağ-Sol çift dönüş</span></button>
+      </div>
+
+      <div class="rot-layout">
+        <div class="card rot-card">
+          <div class="rot-when" id="rotWhen"></div>
+          <svg id="rotSvg" viewBox="0 0 520 340"></svg>
+          <div class="inorder-strip" id="rotInorder"></div>
+          <div class="center gap">
+            <button class="btn primary" id="rotPlay">▶ Oynat</button>
+            <button class="btn amber" id="rotStep">⏭ Adım</button>
+            <button class="btn ghost" id="rotReset">⟲ Başa Al</button>
+          </div>
+        </div>
+        <div class="rot-side">
+          <div class="card">
+            <div class="panel-title">💬 Ne oluyor?</div>
+            <div class="rot-text" id="rotText"></div>
+            <div class="phase-dots" id="phaseDots"></div>
+          </div>
+          <div class="card">
+            <div class="panel-title">💻 Kod</div>
+            <pre class="code" id="rotCode"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="card summary-card">
+        <div class="panel-title">📋 Hangi döndürmeyi seçmeliyim? (Özet tablo)</div>
+        <div class="table-wrap">
+          <table class="stable">
+            <thead><tr><th>BF(z)</th><th>BF(y)</th><th>Durum</th><th>Çözüm</th><th>Akılda tut</th></tr></thead>
+            <tbody>
+              <tr><td class="p2">+2</td><td>+1 / 0*</td><td><b>LL</b></td><td>z etrafında <b>sağa</b> dönüş</td><td>"Sol-sol ağır → sağa çevir"</td></tr>
+              <tr><td class="p2">+2</td><td>−1</td><td><b>LR</b></td><td>önce y'yi <b>sola</b>, sonra z'yi <b>sağa</b></td><td>"Zikzak → önce düzleştir"</td></tr>
+              <tr><td class="m2">−2</td><td>−1 / 0*</td><td><b>RR</b></td><td>z etrafında <b>sola</b> dönüş</td><td>"Sağ-sağ ağır → sola çevir"</td></tr>
+              <tr><td class="m2">−2</td><td>+1</td><td><b>RL</b></td><td>önce y'yi <b>sağa</b>, sonra z'yi <b>sola</b></td><td>"Zikzak → önce düzleştir"</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small-text">* BF(y) = 0 durumu yalnızca <b>silme</b> sırasında ortaya çıkar; tek dönüş yeterlidir.</p>
+      </div>
+    </section>
+
+    <!-- ================= 04 EKLEME ================= -->
+    <section id="ekleme" class="section reveal">
+      <h2><span class="num">04</span> AVL Ağacına Ekleme</h2>
+      <div class="steps-grid">
+        <div class="step-card"><div class="step-n">1</div><h3>BST gibi ekle</h3><p>Kökten başla; küçükse sola, büyükse sağa in. Boş yere yeni <b>yaprak</b> olarak ekle.</p></div>
+        <div class="step-card"><div class="step-n">2</div><h3>Geri dön ve güncelle</h3><p>Eklenen yaprakdan köke doğru çıkarken her düğümün <b>yüksekliğini</b> ve <b>BF</b>'sini yeniden hesapla.</p></div>
+        <div class="step-card"><div class="step-n">3</div><h3>İlk dengesiz düğümü bul</h3><p>|BF| = 2 olan <b>ilk</b> (en alttaki) düğüm z'dir. Eklenen anahtarın yönüne bakarak LL / LR / RR / RL durumunu belirle.</p></div>
+        <div class="step-card"><div class="step-n">4</div><h3>Döndür ve bitir</h3><p>Uygun döndürmeyi yap. Eklemede <b>tek bir</b> (tek ya da çift) döndürme ağacın tamamını dengeler, yukarıda dönüş gerekmez.</p></div>
+      </div>
+      <div class="card try-card">
+        <div class="panel-title">🎬 Simülatörde izle</div>
+        <p class="small-text">Aşağıdaki butonlar simülatöre gider ve ilgili ekleme senaryosunu adım adım oynatır.</p>
+        <div class="center gap">
+          <button class="btn ghost" data-preset="LL">LL: 30, 20, 10</button>
+          <button class="btn ghost" data-preset="RR">RR: 10, 20, 30</button>
+          <button class="btn ghost" data-preset="LR">LR: 30, 10, 20</button>
+          <button class="btn ghost" data-preset="RL">RL: 10, 30, 20</button>
+          <button class="btn primary" data-preset="SEQ">Sıralı 1 … 10</button>
+          <button class="btn primary" data-preset="BIG">Karışık büyük örnek</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 05 SİLME ================= -->
+    <section id="silme" class="section reveal">
+      <h2><span class="num">05</span> AVL Ağacından Silme</h2>
+      <p class="section-lead">Silme de önce BST'deki gibi yapılır, sonra silinen yerden <b>köke kadar</b> tüm düğümler kontrol edilir.
+        Eklemeden farkı: bir döndürme alt ağacın yüksekliğini <b>azaltabileceği</b> için yukarıda <b>yeni dengesizlikler</b> çıkabilir.
+        Silmede en kötü durumda <b>O(log n)</b> döndürme yapılır.</p>
+      <div class="del-grid">
+        <div class="del-card">
+          <div class="del-ico">🍃</div><h3>Durum 1: Yaprak</h3>
+          <p>Düğüm doğrudan silinir.</p>
+          <div class="mini-anim leaf-anim"><span class="mn">20</span><span class="mn l">10</span><span class="mn r gone">30</span></div>
+        </div>
+        <div class="del-card">
+          <div class="del-ico">👶</div><h3>Durum 2: Tek çocuk</h3>
+          <p>Çocuk, silinen düğümün yerine geçer.</p>
+          <div class="mini-anim one-anim"><span class="mn top gone">20</span><span class="mn up">30</span></div>
+        </div>
+        <div class="del-card">
+          <div class="del-ico">👨‍👧‍👦</div><h3>Durum 3: İki çocuk</h3>
+          <p>Sağ alt ağacın <b>en küçüğü</b> (inorder ardılı) bulunur, değeri kopyalanır, ardıl silinir.</p>
+          <div class="mini-anim two-anim"><span class="mn top swap">20</span><span class="mn l">10</span><span class="mn r">30</span><span class="mn rl fly">25</span></div>
+        </div>
+        <div class="del-card warn">
+          <div class="del-ico">⚖️</div><h3>Sonra: Yeniden dengele</h3>
+          <p>Silinen yerden köke kadar çık. |BF| = 2 olan <b>her</b> düğümde döndür. BF(y) = 0 ise <b>tek</b> dönüş yeterli.</p>
+        </div>
+      </div>
+      <div class="card try-card">
+        <div class="panel-title">🎬 Silme senaryolarını izle</div>
+        <div class="center gap">
+          <button class="btn ghost" data-preset="DEL_LL">Silme → LL (BF(y)=0): 40'ı sil</button>
+          <button class="btn ghost" data-preset="DEL_RL">Silme → RL: 10'u sil</button>
+          <button class="btn ghost" data-preset="DEL_TWO">İki çocuklu: 30'u sil</button>
+          <button class="btn primary" data-preset="DEL_CASCADE">Zincirleme dönüş: 120'yi sil</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 06 SİMÜLATÖR ================= -->
+    <section id="simulator" class="section reveal">
+      <h2><span class="num">06</span> AVL Simülatörü</h2>
+      <p class="section-lead">Anahtar ekle, sil veya ara. Her adım ağaçta renklerle, sağ panelde açıklamayla gösterilir.
+        <b>Adım adım mod</b>'da her adımda <i>Sonraki Adım</i>'a basman beklenir.</p>
+
+      <div class="card sim-controls">
+        <div class="ctrl-row">
+          <label>Anahtar <input type="number" id="simKey" value="50" min="0" max="999"></label>
+          <button class="btn primary" id="btnIns">➕ Ekle</button>
+          <button class="btn red" id="btnDel">🗑 Sil</button>
+          <button class="btn teal" id="btnFind">🔍 Ara</button>
+          <button class="btn ghost" id="btnRand">🎲 Rastgele Ekle</button>
+          <button class="btn ghost" id="btnClear">♻ Temizle</button>
+        </div>
+        <div class="ctrl-row">
+          <label class="inline">Hız <input type="range" id="simSpeed" min="0.25" max="3" step="0.25" value="1"> <span id="speedVal">1x</span></label>
+          <label class="switch"><input type="checkbox" id="stepMode"><span class="slider"></span> Adım adım mod</label>
+          <button class="btn amber" id="btnNext" disabled>⏭ Sonraki Adım</button>
+          <label class="switch"><input type="checkbox" id="showBF" checked><span class="slider"></span> BF göster</label>
+          <label class="switch"><input type="checkbox" id="showH"><span class="slider"></span> Yükseklik göster</label>
+        </div>
+      </div>
+
+      <div class="sim-layout">
+        <div class="card">
+          <svg id="simSvg" class="tree-svg big"></svg>
+          <div class="legend">
+            <span><i class="lg visit"></i>Ziyaret</span>
+            <span><i class="lg check"></i>BF kontrolü</span>
+            <span><i class="lg unbal"></i>Dengesiz</span>
+            <span><i class="lg pivot"></i>Dönüş düğümleri</span>
+            <span><i class="lg moving"></i>Taşınan alt ağaç</span>
+            <span><i class="lg succ"></i>Ardıl</span>
+          </div>
+          <div class="stats">
+            <div class="stat"><span class="s-lbl">Düğüm</span><span class="s-val" id="stN">0</span></div>
+            <div class="stat"><span class="s-lbl">Yükseklik</span><span class="s-val" id="stH">0</span></div>
+            <div class="stat"><span class="s-lbl">Döndürme</span><span class="s-val" id="stR">0</span></div>
+            <div class="stat"><span class="s-lbl">Teorik min. h</span><span class="s-val" id="stMin">0</span></div>
+          </div>
+          <div class="inorder-line">Inorder: <span id="stIn">—</span></div>
+        </div>
+        <div class="sim-side">
+          <div class="card">
+            <div class="panel-title">💬 Açıklama</div>
+            <div class="explain" id="explain">Bir işlem başlat…</div>
+          </div>
+          <div class="card">
+            <div class="panel-title">📜 İşlem Günlüğü</div>
+            <ul class="log" id="simLog"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 07 KARMAŞIKLIK ================= -->
+    <section id="karmasiklik" class="section reveal">
+      <h2><span class="num">07</span> Karmaşıklık</h2>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="stable">
+            <thead><tr><th>İşlem</th><th>BST (en kötü)</th><th>AVL (en kötü)</th><th>Döndürme sayısı (AVL)</th></tr></thead>
+            <tbody>
+              <tr><td>Arama</td><td class="bad">O(n)</td><td class="good">O(log n)</td><td>0</td></tr>
+              <tr><td>Ekleme</td><td class="bad">O(n)</td><td class="good">O(log n)</td><td>en fazla 1 (tek veya çift)</td></tr>
+              <tr><td>Silme</td><td class="bad">O(n)</td><td class="good">O(log n)</td><td>en fazla O(log n)</td></tr>
+              <tr><td>Tek döndürme</td><td>—</td><td class="good">O(1)</td><td>sadece birkaç işaretçi değişir</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small-text">n düğümlü bir AVL ağacının yüksekliği h &lt; 1.44·log₂(n + 2). Bunun nedeni, h yüksekliğindeki en seyrek AVL ağacının
+          N(h) = N(h−1) + N(h−2) + 1 düğüm içermesi, yani Fibonacci sayıları gibi üstel büyümesidir.</p>
+      </div>
+    </section>
+
+    <!-- ================= 08 QUIZ ================= -->
+    <section id="quiz" class="section reveal">
+      <h2><span class="num">08</span> Kendini Test Et</h2>
+      <div class="two-col top">
+        <div class="card">
+          <div class="panel-title">🧩 Hangi döndürme? <span class="score" id="prScore">0 / 0</span></div>
+          <p class="small-text">Boş bir AVL ağacına anahtarlar aşağıdaki sırayla ekleniyor. Hangi döndürme gerekir?</p>
+          <div class="pr-seq" id="prSeq"></div>
+          <div class="pr-opts" id="prOpts">
+            <button class="q-opt" data-a="LL">LL: sağa tek</button>
+            <button class="q-opt" data-a="RR">RR: sola tek</button>
+            <button class="q-opt" data-a="LR">LR: sol-sağ</button>
+            <button class="q-opt" data-a="RL">RL: sağ-sol</button>
+            <button class="q-opt" data-a="NONE">Döndürme gerekmez</button>
+          </div>
+          <svg id="prSvg" class="tree-svg small"></svg>
+          <div class="pr-fb" id="prFb"></div>
+          <div class="center"><button class="btn ghost" id="prNew">🔄 Yeni Soru</button></div>
+        </div>
+        <div class="card">
+          <div class="panel-title">🧠 Çoktan Seçmeli <span class="score" id="quizScore">0 / 0</span></div>
+          <div id="quizBox"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>AVL Lab · Veri Yapıları dersi için hazırlanmıştır. İnternet gerektirmez — <code>index.html</code> dosyasını tarayıcıda açman yeterli.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

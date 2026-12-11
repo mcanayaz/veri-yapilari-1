@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Splay ağaçlarını zig, zig-zig ve zig-zag döndürmeleri, adım adım örnekler ve etkileşimli bir simülatörle öğrenin.">
+  <title>Splay Ağaçları — Kendini Ayarlayan Ağaç (Etkileşimli Ders)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-deco"></div>
+
+<nav class="topnav">
+  <a class="brand" href="#hero"><span class="brand-ico">⤴</span> Splay Lab</a>
+  <div class="nav-links">
+    <a href="#fikir">Fikir</a>
+    <a href="#donusler">Döndürmeler</a>
+    <a href="#ornekler">Örnekler</a>
+    <a href="#ekle-sil">Ekleme &amp; Silme</a>
+    <a href="#simulator">Simülatör</a>
+    <a href="#analiz">Analiz</a>
+    <a href="#quiz">Quiz</a>
+    <a class="hub-link" href="../index.html">Tüm Uygulamalar</a>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header id="hero" class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">Veri Yapıları · Lisans Dersi</p>
+    <h1>Splay Ağaçları <span>Kendini Ayarlayan İkili Arama Ağacı</span></h1>
+    <p class="lead">
+      Sleator ve Tarjan'ın 1985'te önerdiği splay ağacı, hiçbir denge bilgisi tutmaz.
+      Bunun yerine <b>erişilen her düğümü döndürmelerle köke taşır</b>. Sık kullanılan
+      anahtarlar yukarıda kalır, uzun işlem dizilerinde her işlem ortalama <b>O(log n)</b> sürer.
+    </p>
+    <div class="center gap left">
+      <a class="btn primary" href="#fikir">Derse Başla ↓</a>
+      <a class="btn ghost" href="#simulator">Simülatöre Git</a>
+    </div>
+  </div>
+  <div class="hero-board card" id="heroPlayer" data-minw="440" data-minh="300">
+    <svg class="board" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Rastgele aramalarla kendini düzenleyen splay ağacı animasyonu"></svg>
+    <p class="msg small" aria-live="polite"></p>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= FİKİR ================= -->
+<section id="fikir" class="section">
+  <h2><span class="num">1</span> Temel fikir</h2>
+  <p class="intro">
+    Masanızdaki kâğıt yığınını düşünün: kullandığınız belgeyi bitirince yığının <b>en üstüne</b> koyarsınız.
+    Bir süre sonra sık kullandıklarınız hep üstte, unuttuklarınız altta birikir. Splay ağacı aynı şeyi bir
+    ikili arama ağacında (BST) yapar.
+  </p>
+  <div class="grid3">
+    <div class="card idea">
+      <div class="idea-ico pink">⤒</div>
+      <h3>Erişilen köke çıkar</h3>
+      <p>Arama, ekleme ve silmenin her birinden sonra ilgili düğüm <b>splay</b> işlemiyle köke taşınır. Anahtar bulunamazsa son ziyaret edilen düğüm taşınır.</p>
+    </div>
+    <div class="card idea">
+      <div class="idea-ico teal">∅</div>
+      <h3>Denge bilgisi yok</h3>
+      <p>AVL yükseklik, kırmızı-siyah ağaç renk saklar. Splay ağacının düğümünde yalnızca anahtar ve çocuk işaretçileri bulunur.</p>
+    </div>
+    <div class="card idea">
+      <div class="idea-ico indigo">Σ</div>
+      <h3>Amortize O(log n)</h3>
+      <p>Tek bir işlem O(n) sürebilir. Buna karşılık <b>m</b> işlemlik herhangi bir dizi toplamda O(m log n) sürer, yani işlem başına ortalama O(log n).</p>
+    </div>
+  </div>
+  <div class="note">
+    <b>BST kuralı korunur:</b> Döndürmeler yalnızca düğümlerin yukarı-aşağı konumunu değiştirir.
+    Her düğümün solundakiler küçük, sağındakiler büyük kalır. In-order sıralama hiç bozulmaz.
+  </div>
+</section>
+
+<!-- ================= DÖNDÜRMELER ================= -->
+<section id="donusler" class="section">
+  <h2><span class="num">2</span> Üç splay adımı: Zig, Zig-Zig, Zig-Zag</h2>
+  <p class="intro">
+    Köke taşınan düğüme <b class="c-x">x</b>, ebeveynine <b class="c-p">p</b>, büyük ebeveynine <b class="c-g">g</b> diyelim.
+    Her adımda bu üç düğümün dizilişine bakılır ve aşağıdaki üç durumdan biri uygulanır. x köke ulaşana kadar adımlar tekrarlanır.
+  </p>
+  <div class="legend">
+    <span><i class="dot x"></i> x: taşınan</span>
+    <span><i class="dot p"></i> p: ebeveyn</span>
+    <span><i class="dot g"></i> g: büyük ebeveyn</span>
+    <span><i class="dot cur"></i> karşılaştırılan</span>
+    <span><i class="dot found"></i> bulunan / sonuç</span>
+    <span><i class="dot new"></i> yeni düğüm</span>
+    <span><i class="dot del"></i> silinecek</span>
+  </div>
+
+  <div class="grid3">
+    <article class="card demo" id="demoZig" data-minw="300" data-minh="230">
+      <div class="demo-head"><h3>Zig</h3><span class="pill pink">p köktür</span></div>
+      <p class="rule">x'in ebeveyni kökse <b>tek döndürme</b> yapılır. Bu adım yalnızca son adımda, en fazla bir kez görülür.</p>
+      <svg class="board" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Zig döndürmesi animasyonu"></svg>
+      <p class="msg" aria-live="polite"></p>
+      <div class="controls">
+        <button class="btn sm ghost" data-act="prev">◀</button>
+        <button class="btn sm primary" data-act="play">▶ Oynat</button>
+        <button class="btn sm ghost" data-act="next">▶|</button>
+        <button class="btn sm ghost" data-act="reset">↺</button>
+        <span class="counter"></span>
+      </div>
+    </article>
+
+    <article class="card demo" id="demoZigZig" data-minw="300" data-minh="230">
+      <div class="demo-head"><h3>Zig-Zig</h3><span class="pill amber">aynı yön</span></div>
+      <p class="rule">x ve p aynı yönde çocuksa (sol-sol / sağ-sağ) <b>önce p, sonra x</b> döndürülür. Splay'i özel kılan adım budur.</p>
+      <svg class="board" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Zig-Zig döndürmesi animasyonu"></svg>
+      <p class="msg" aria-live="polite"></p>
+      <div class="controls">
+        <button class="btn sm ghost" data-act="prev">◀</button>
+        <button class="btn sm primary" data-act="play">▶ Oynat</button>
+        <button class="btn sm ghost" data-act="next">▶|</button>
+        <button class="btn sm ghost" data-act="reset">↺</button>
+        <span class="counter"></span>
+      </div>
+    </article>
+
+    <article class="card demo" id="demoZigZag" data-minw="300" data-minh="230">
+      <div class="demo-head"><h3>Zig-Zag</h3><span class="pill teal">zıt yön</span></div>
+      <p class="rule">x ve p zıt yönde çocuksa (sol-sağ / sağ-sol) <b>x iki kez</b> döndürülür. Bu, AVL'deki çift döndürmenin aynısıdır.</p>
+      <svg class="board" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Zig-Zag döndürmesi animasyonu"></svg>
+      <p class="msg" aria-live="polite"></p>
+      <div class="controls">
+        <button class="btn sm ghost" data-act="prev">◀</button>
+        <button class="btn sm primary" data-act="play">▶ Oynat</button>
+        <button class="btn sm ghost" data-act="next">▶|</button>
+        <button class="btn sm ghost" data-act="reset">↺</button>
+        <span class="counter"></span>
+      </div>
+    </article>
+  </div>
+
+  <div class="code-wrap card">
+    <div class="code-head">splay(x): üç durumun koda dökülmüş hâli</div>
+<pre><code class="block"><span class="k">function</span> <span class="f">splay</span>(x) {
+  <span class="k">while</span> (x.parent) {
+    <span class="k">const</span> p = x.parent, g = p.parent;
+    <span class="k">if</span> (!g) {
+      <span class="f">rotate</span>(x);                 <span class="c">// Zig</span>
+    } <span class="k">else if</span> ((g.left === p) === (p.left === x)) {
+      <span class="f">rotate</span>(p); <span class="f">rotate</span>(x);      <span class="c">// Zig-Zig: önce ebeveyn!</span>
+    } <span class="k">else</span> {
+      <span class="f">rotate</span>(x); <span class="f">rotate</span>(x);      <span class="c">// Zig-Zag</span>
+    }
+  }
+  root = x;
+}
+
+<span class="c">// rotate(x): x'i ebeveyninin yerine çıkarır (sol çocuksa sağa, sağ çocuksa sola döndürme)</span>
+<span class="k">function</span> <span class="f">rotate</span>(x) {
+  <span class="k">const</span> p = x.parent, g = p.parent;
+  <span class="k">if</span> (p.left === x) { p.left = x.right;  <span class="k">if</span> (x.right) x.right.parent = p; x.right = p; }
+  <span class="k">else</span>               { p.right = x.left;  <span class="k">if</span> (x.left)  x.left.parent  = p; x.left  = p; }
+  p.parent = x; x.parent = g;
+  <span class="k">if</span> (g) { <span class="k">if</span> (g.left === p) g.left = x; <span class="k">else</span> g.right = x; }
+}</code></pre>
+  </div>
+</section>
+
+<!-- ================= ÖRNEKLER ================= -->
+<section id="ornekler" class="section">
+  <h2><span class="num">3</span> Adım adım örnekler</h2>
+
+  <div class="example card">
+    <div class="ex-head">
+      <span class="ex-no">Örnek 1</span>
+      <h3>Sıralı ekleme zinciri, ardından Ara(1)</h3>
+    </div>
+    <p>1, 2, …, 9 sırayla eklenirse her yeni anahtar köke taşınır ve ağaç <b>sola doğru uzun bir zincire</b> dönüşür (yükseklik 8).
+      Bu en kötü durumdur: en derindeki 1'i aramak 9 karşılaştırma ister. Ancak arama bittiğinde splay işlemi
+      yol üzerindeki düğümleri de yukarı taşır ve <b>ağacın yüksekliği yaklaşık yarıya iner</b>. Pahalı erişim, sonraki erişimleri ucuzlatır.</p>
+    <div class="player-split" id="ex1" data-minw="520" data-minh="320">
+      <div>
+        <svg class="board tall" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Örnek 1 animasyonu"></svg>
+        <p class="msg" aria-live="polite"></p>
+        <div class="controls">
+          <button class="btn sm ghost" data-act="prev">◀ Geri</button>
+          <button class="btn sm primary" data-act="play">▶ Oynat</button>
+          <button class="btn sm ghost" data-act="next">İleri ▶</button>
+          <button class="btn sm ghost" data-act="reset">↺ Baştan</button>
+          <label class="speed-l">Hız <input class="speed" type="range" min="0.4" max="2.5" step="0.1" value="1"></label>
+          <span class="counter"></span>
+        </div>
+      </div>
+      <ol class="steps"></ol>
+    </div>
+  </div>
+
+  <div class="example card">
+    <div class="ex-head">
+      <span class="ex-no">Örnek 2</span>
+      <h3>Zig-Zig neden gerekli? "Basitçe köke taşı" ile karşılaştırma</h3>
+    </div>
+    <p>Aklımıza ilk gelen yöntem, x'i her seferinde ebeveyniyle döndürerek yukarı çıkarmaktır. Bu yöntem x'i köke
+      taşır, ama zincirin geri kalanı <b>yine zincir olarak kalır</b> ve yükseklik azalmaz. Splay ise zig-zig adımlarıyla yolu katlar.
+      İki yöntem aynı zincirde, aynı düğüm (1) için çalıştırılıyor:</p>
+    <div class="compare">
+      <div class="cmp-col" id="ex2a" data-minw="420" data-minh="320">
+        <div class="cmp-title bad">Basit köke taşıma (yalnızca tek döndürmeler)</div>
+        <svg class="board tall" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Basit köke taşıma animasyonu"></svg>
+        <p class="msg" aria-live="polite"></p>
+        <div class="controls">
+          <button class="btn sm ghost" data-act="prev">◀</button>
+          <button class="btn sm primary" data-act="play">▶ Oynat</button>
+          <button class="btn sm ghost" data-act="next">▶|</button>
+          <button class="btn sm ghost" data-act="reset">↺</button>
+          <span class="counter"></span>
+        </div>
+      </div>
+      <div class="cmp-col" id="ex2b" data-minw="420" data-minh="320">
+        <div class="cmp-title good">Splay (zig-zig adımlarıyla)</div>
+        <svg class="board tall" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Splay animasyonu"></svg>
+        <p class="msg" aria-live="polite"></p>
+        <div class="controls">
+          <button class="btn sm ghost" data-act="prev">◀</button>
+          <button class="btn sm primary" data-act="play">▶ Oynat</button>
+          <button class="btn sm ghost" data-act="next">▶|</button>
+          <button class="btn sm ghost" data-act="reset">↺</button>
+          <span class="counter"></span>
+        </div>
+      </div>
+    </div>
+    <div class="center"><button class="btn teal" id="ex2both">▶ İkisini birlikte oynat</button></div>
+  </div>
+
+  <div class="example card">
+    <div class="ex-head">
+      <span class="ex-no">Örnek 3</span>
+      <h3>Ağaçta olmayan bir anahtarı aramak: Ara(42)</h3>
+    </div>
+    <p>42 ağaçta yok. Arama 50 → 30 → 40 → 45 yolunu izler ve 45'in boş sol çocuğunda biter.
+      Bu durumda <b>son ziyaret edilen düğüm (45)</b> köke taşınır. Başarısız arama da ağacı yeniden düzenler,
+      çünkü o yolu yürümenin maliyeti de amortize analize dahildir.</p>
+    <div class="player-split" id="ex3" data-minw="460" data-minh="280">
+      <div>
+        <svg class="board" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Örnek 3 animasyonu"></svg>
+        <p class="msg" aria-live="polite"></p>
+        <div class="controls">
+          <button class="btn sm ghost" data-act="prev">◀ Geri</button>
+          <button class="btn sm primary" data-act="play">▶ Oynat</button>
+          <button class="btn sm ghost" data-act="next">İleri ▶</button>
+          <button class="btn sm ghost" data-act="reset">↺ Baştan</button>
+          <span class="counter"></span>
+        </div>
+      </div>
+      <ol class="steps"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EKLEME & SİLME ================= -->
+<section id="ekle-sil" class="section">
+  <h2><span class="num">4</span> Ekleme ve silme</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Ekleme</h3>
+      <ol class="algo">
+        <li>Anahtar, normal BST eklemesindeki gibi uygun <b>yaprağa</b> eklenir.</li>
+        <li>Yeni düğüm <b>splay</b> ile köke taşınır.</li>
+        <li>Anahtar zaten varsa yeni düğüm eklenmez, mevcut düğüm köke taşınır.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Silme</h3>
+      <ol class="algo">
+        <li>Silinecek anahtar aranır ve <b>köke taşınır</b>.</li>
+        <li>Kök silinir. Geriye <b>Sol</b> (hepsi küçük) ve <b>Sağ</b> (hepsi büyük) olmak üzere iki alt ağaç kalır.</li>
+        <li>Sol alt ağacın <b>en büyük</b> düğümü, sol alt ağaç içinde köke taşınır. Artık sağ çocuğu yoktur.</li>
+        <li>Sağ alt ağaç, bu düğümün sağ çocuğu yapılır (<b>join</b>).</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="grid2 mt">
+    <div class="example card" id="exIns" data-minw="420" data-minh="280">
+      <div class="ex-head"><span class="ex-no">Örnek 4</span><h3>Ekle(45)</h3></div>
+      <svg class="board" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ekleme örneği animasyonu"></svg>
+      <p class="msg" aria-live="polite"></p>
+      <div class="controls">
+        <button class="btn sm ghost" data-act="prev">◀</button>
+        <button class="btn sm primary" data-act="play">▶ Oynat</button>
+        <button class="btn sm ghost" data-act="next">▶|</button>
+        <button class="btn sm ghost" data-act="reset">↺</button>
+        <span class="counter"></span>
+      </div>
+    </div>
+    <div class="example card" id="exDel" data-minw="420" data-minh="280">
+      <div class="ex-head"><span class="ex-no">Örnek 5</span><h3>Sil(40)</h3></div>
+      <svg class="board" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Silme örneği animasyonu"></svg>
+      <p class="msg" aria-live="polite"></p>
+      <div class="controls">
+        <button class="btn sm ghost" data-act="prev">◀</button>
+        <button class="btn sm primary" data-act="play">▶ Oynat</button>
+        <button class="btn sm ghost" data-act="next">▶|</button>
+        <button class="btn sm ghost" data-act="reset">↺</button>
+        <span class="counter"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SİMÜLATÖR ================= -->
+<section id="simulator" class="section">
+  <h2><span class="num">5</span> Simülatör</h2>
+  <p class="intro">Kendi anahtarlarınızla deneyin. Her işlemin ardından ilgili düğümün nasıl köke çıktığını izleyin. <b>Adım adım</b> kutusu işaretliyse animasyon otomatik oynamaz, İleri düğmesiyle ilerlersiniz.</p>
+  <div class="sim card" id="sim" data-minw="560" data-minh="360">
+    <div class="sim-bar">
+      <input id="simKey" type="number" min="-999" max="999" placeholder="Anahtar (ör. 42)" aria-label="Anahtar">
+      <button class="btn sm primary" data-op="insert">+ Ekle</button>
+      <button class="btn sm teal" data-op="find">⌕ Ara</button>
+      <button class="btn sm red" data-op="remove">✕ Sil</button>
+      <span class="sep"></span>
+      <button class="btn sm ghost" id="simRandom">Rastgele 5</button>
+      <button class="btn sm ghost" id="simSeq">Sıralı 1–10</button>
+      <button class="btn sm ghost" id="simClear">Temizle</button>
+      <label class="chk"><input type="checkbox" id="simStep"> Adım adım</label>
+    </div>
+    <div class="sim-body">
+      <div class="sim-main">
+        <svg class="board xl" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Simülatör ağacı"></svg>
+        <p class="msg" aria-live="polite"></p>
+        <div class="controls">
+          <button class="btn sm ghost" data-act="prev">◀ Geri</button>
+          <button class="btn sm primary" data-act="play">▶ Oynat</button>
+          <button class="btn sm ghost" data-act="next">İleri ▶</button>
+          <label class="speed-l">Hız <input class="speed" type="range" min="0.4" max="3" step="0.1" value="1.2"></label>
+          <span class="counter"></span>
+        </div>
+      </div>
+      <aside class="sim-side">
+        <div class="stats">
+          <div><span id="stN">0</span><small>düğüm</small></div>
+          <div><span id="stH">–</span><small>yükseklik</small></div>
+          <div><span id="stR">–</span><small>kök</small></div>
+        </div>
+        <h4>İşlem geçmişi</h4>
+        <ol class="log" id="simLog"></ol>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ANALİZ ================= -->
+<section id="analiz" class="section">
+  <h2><span class="num">6</span> Karmaşıklık ve amortize analiz</h2>
+  <div class="card table-card">
+    <table>
+      <thead><tr><th></th><th>Dengesiz BST</th><th>AVL</th><th>Splay</th></tr></thead>
+      <tbody>
+        <tr><td>Tek işlem, en kötü durum</td><td class="bad">O(n)</td><td class="good">O(log n)</td><td class="bad">O(n)</td></tr>
+        <tr><td>m işlem toplamı</td><td class="bad">O(m·n)</td><td class="good">O(m log n)</td><td class="good">O(m log n)</td></tr>
+        <tr><td>Düğüm başına ek bilgi</td><td>yok</td><td>yükseklik / denge</td><td class="good">yok</td></tr>
+        <tr><td>Sık erişileni hızlandırır mı?</td><td>hayır</td><td>hayır</td><td class="good">evet</td></tr>
+        <tr><td>Arama ağacı değiştirir mi?</td><td>hayır</td><td>hayır</td><td class="bad">evet</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid2 mt">
+    <div class="card">
+      <h3>Potansiyel fonksiyonu</h3>
+      <p>Her düğüm için <code>size(x)</code>, x'in alt ağacındaki düğüm sayısıdır. <b>Rank</b> değeri <code>r(x) = log₂ size(x)</code> olarak tanımlanır. Ağacın potansiyeli:</p>
+      <div class="formula">Φ(T) = Σ r(x)</div>
+      <p>Uzun zincirlerin potansiyeli yüksek, dengeli ağaçlarınki düşüktür. Pahalı bir splay, zinciri katlayarak potansiyeli düşürür ve bu düşüş işlemin maliyetini öder.</p>
+    </div>
+    <div class="card">
+      <h3>Erişim lemması</h3>
+      <p>Kökü t olan bir ağaçta x düğümünü splay etmenin amortize maliyeti en fazla şudur:</p>
+      <div class="formula">3·(r(t) − r(x)) + 1 = O(log n)</div>
+      <p>Zig-zig ve zig-zag adımlarının her biri en çok <code>3·(r'(x) − r(x))</code> öder. Toplam teleskopik olarak sadeleşir. Sondaki <b>+1</b>, en fazla bir kez görülen zig adımından gelir.</p>
+    </div>
+  </div>
+
+  <div class="grid2 mt">
+    <div class="card">
+      <h3>Güçlü yanlar</h3>
+      <ul class="ticks">
+        <li><b>Çalışma kümesi özelliği:</b> Yakın zamanda erişilen anahtarlara erişim hızlıdır.</li>
+        <li><b>Sıralı erişim teoremi:</b> Tüm anahtarlara küçükten büyüğe erişmek toplam O(n) sürer.</li>
+        <li><b>Statik optimallik:</b> Sabit bir erişim dağılımında en iyi statik BST kadar iyidir (sabit çarpan farkıyla).</li>
+        <li>Kodu kısadır ve ek alan gerektirmez. Link-cut ağaçları, rope (metin editörü) yapıları ve önbellek benzeri sistemlerde kullanılır.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Dikkat edilmesi gerekenler</h3>
+      <ul class="crosses">
+        <li>Tek bir işlem O(n) sürebilir. Her işlem için kesin süre garantisi isteyen gerçek zamanlı sistemlere uygun değildir.</li>
+        <li>Arama bile ağacı değiştirdiği için çok iş parçacıklı salt okunur erişim zorlaşır.</li>
+        <li>Erişimler düzgün dağılmışsa (yerellik yoksa) döndürme maliyeti yüzünden AVL'den yavaş kalabilir.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" class="section">
+  <h2><span class="num">7</span> Kendini sına</h2>
+  <div id="quizBox" class="quiz"></div>
+  <p class="center"><span id="quizScore" class="score"></span></p>
+</section>
+
+</main>
+
+<footer class="foot">
+  <a href="../index.html">← Tüm ders uygulamaları</a>
+  <span>Splay Ağaçları · Veri Yapıları 1</span>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
