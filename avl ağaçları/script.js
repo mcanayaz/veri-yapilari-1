@@ -190,7 +190,7 @@ class TreeView {
 class AVL {
   constructor(view, o = {}) {
     this.view = view;
-    this.o = Object.assign({ balance: true, speed: () => 1, pause: null, say: () => {}, log: () => {}, onRotate: () => {} }, o);
+    this.o = Object.assign({ balance: true, dup: () => false, speed: () => 1, pause: null, say: () => {}, log: () => {}, onRotate: () => {} }, o);
     this.root = null;
     this.nid = 1;
     this.rotations = 0;
@@ -223,8 +223,8 @@ class AVL {
   async insert(k) {
     this.view.clearMarks();
     this.rotThisOp = 0;
-    if (this.contains(k)) {
-      this.say(`<b>${k}</b> zaten ağaçta var. AVL ağacında aynı anahtar iki kez tutulmaz.`);
+    if (!this.o.dup() && this.contains(k)) {
+      this.say(`<b>${k}</b> zaten ağaçta var. <b>Tekrarlı anahtar</b> seçeneği kapalı olduğu için ağaç bir küme gibi davranır ve aynı anahtar ikinci kez eklenmez. Bu AVL'nin değil, uygulamanın tercihidir; tekrarlı eklemek için seçeneği açın.`);
       this.log(`${k} zaten var`, 'warn');
       return false;
     }
@@ -250,7 +250,9 @@ class AVL {
     }
     this.view.mark(n.id, 'visit');
     const left = k < n.key;
-    this.say(`${k} ${left ? '&lt;' : '&gt;'} ${n.key} → <b>${left ? 'sol' : 'sağ'}</b> alt ağaca in.`);
+    this.say(k === n.key
+      ? `${k} = ${n.key} → eşit; tekrarlı anahtar kuralı gereği <b>sağ</b> alt ağaca in.`
+      : `${k} ${left ? '&lt;' : '&gt;'} ${n.key} → <b>${left ? 'sol' : 'sağ'}</b> alt ağaca in.`);
     await this.wait(700);
     if (left) await this._ins(n.left, k, x => { n.left = x; });
     else await this._ins(n.right, k, x => { n.right = x; });
@@ -821,7 +823,7 @@ function simLog(html, cls = 'info') {
   li.innerHTML = html;
   $('#simLog').prepend(li);
 }
-const sim = new AVL(simView, { speed: simSpeed, pause: simPause, say: simSay, log: simLog });
+const sim = new AVL(simView, { dup: () => $('#allowDup').checked, speed: simSpeed, pause: simPause, say: simSay, log: simLog });
 function simStats() {
   const set = (id, v) => { const el = $(id); if (el.textContent !== String(v)) { el.textContent = v; retrigger(el, 'bump', 450); } };
   const n = sim.count();
@@ -833,7 +835,7 @@ function simStats() {
   $('#stIn').textContent = ino.length ? ino.join(', ') : '—';
 }
 function simControls(on) {
-  ['#btnIns', '#btnDel', '#btnFind', '#btnRand', '#btnClear', '#simKey'].forEach(s => ($(s).disabled = !on));
+  ['#btnIns', '#btnDel', '#btnFind', '#btnRand', '#btnClear', '#simKey', '#allowDup'].forEach(s => ($(s).disabled = !on));
   $$('[data-preset]').forEach(b => (b.disabled = !on));
 }
 async function simRun(fn) {
@@ -905,6 +907,7 @@ const PRESETS = {
   SEQ: { ins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
   BIG: { ins: [40, 20, 60, 10, 30, 50, 70, 5, 3, 35, 33, 65, 68] },
   ALPHA: { ins: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'] },
+  DUP: { ins: ['B', 'A', 'N', 'A', 'N', 'A'], dup: true },
   DEL_ALPHA: { build: ['M', 'F', 'T', 'C', 'H', 'P', 'W', 'A', 'D', 'K', 'Z'], del: ['T', 'P', 'M'], note: 'Harfler alfabe sırasıyla karşılaştırılır (A &lt; B &lt; … &lt; Z). Sırayla <b>T</b>, <b>P</b> ve <b>M</b> silinecek: M kök olduğu için inorder ardılı yerine geçecek, bazı silmeler de döndürme gerektirecek.' },
   DEL_LL: { build: [30, 20, 40, 10, 25], del: 40, note: 'Silinecek 40 sağ taraftaki tek düğüm. Silince 30 düğümü BF = +2 olur ve BF(20) = 0 → tek sağa dönüş yeterli.' },
   DEL_RL: { build: [20, 10, 40, 30], del: 10, note: '10 silinince 20 düğümünün BF değeri −2 olur, BF(40) = +1 → RL çift dönüş.' },
@@ -920,6 +923,7 @@ async function runPreset(name) {
     sim.clear();
     $('#simLog').innerHTML = '';
     await simView.render(null, 250);
+    if (p.dup) $('#allowDup').checked = true;
     if (p.ins) {
       simLog(`📘 Senaryo: ${p.ins.join(', ')} sırayla ekle`, 'info');
       for (const k of p.ins) {

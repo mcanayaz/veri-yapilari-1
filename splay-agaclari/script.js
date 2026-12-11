@@ -20,7 +20,7 @@ const H = (...pairs) => {
 };
 
 class SplayTree {
-  constructor() { this.root = null; this.frames = []; this.rec = true; this.forest = null; this.rotations = 0; this.depth = 0; }
+  constructor() { this.root = null; this.frames = []; this.rec = true; this.forest = null; this.rotations = 0; this.depth = 0; this.dup = false; }
 
   static build(keys, withSplay = false) {
     const t = new SplayTree();
@@ -106,11 +106,16 @@ class SplayTree {
   }
 
   /* BST yolunu kare kare yürür */
-  descend(key) {
+  /* toLeaf: tekrarlı eklemede eşit anahtarda durmaz, kural gereği sağa inip yaprağa kadar gider. */
+  descend(key, toLeaf = false) {
     let n = this.root, last = null, d = 0;
     const path = {};
     while (n) {
       last = n;
+      if (key === n.key && toLeaf) {
+        this.emit(`${key} = ${n.key} → eşit; tekrarlı modda kural gereği <b>sağa</b> in.`, { ...path, [n.id]: "cur" });
+        path[n.id] = "path"; n = n.r; d++; continue;
+      }
       if (key === n.key) { this.depth = d; this.emit(`${key} = ${n.key} → bulundu.`, { ...path, [n.id]: "found" }); return { node: n, last }; }
       const left = key < n.key;
       this.emit(`${key} ${left ? "<" : ">"} ${n.key} → ${left ? "sola" : "sağa"} in.`, { ...path, [n.id]: "cur" });
@@ -144,9 +149,9 @@ class SplayTree {
       this.emit(`Ağaç boştu: ${k(this.root)} kök oldu.`, H(this.root, "new"), "done");
       return this.root;
     }
-    const { node, last } = this.descend(key);
+    const { node, last } = this.descend(key, this.dup);
     if (node) {
-      this.emit(`${key} zaten var; yeni düğüm eklenmez, mevcut düğüm köke taşınır.`, H(node, "x"));
+      this.emit(`${key} zaten var. Tekrarlı anahtar kapalı olduğu için yeni düğüm eklenmez, mevcut düğüm köke taşınır.`, H(node, "x"));
       this.root = this.splay(node);
       this.emit(`Bitti: ${k(node)} kökte.`, H(node, "found"), "done");
       return node;
@@ -173,7 +178,7 @@ class SplayTree {
     if (!node) { this.emit(`Silinecek düğüm yok. ${k(t)} kökte kaldı.`, H(t, "x"), "done"); return false; }
 
     const L = t.l, R = t.r;
-    this.emit(`${k(t)} kökte. Kök silinince iki alt ağaç kalır: Sol (&lt; ${key}) ve Sağ (&gt; ${key}).`, H(t, "del"));
+    this.emit(`${k(t)} kökte. Kök silinince iki alt ağaç kalır: Sol (${this.dup ? "≤" : "&lt;"} ${key}) ve Sağ (${this.dup ? "≥" : "&gt;"} ${key}).`, H(t, "del"));
     if (L) L.p = null;
     if (R) R.p = null;
     t.l = t.r = null;
@@ -530,14 +535,14 @@ new Player($("exAlpha"), { factory: () => {
     if (tree.root && kindOf(tree.root.key) !== kindOf(key)) {
       bad(`Bu ağaçta <b>${kindOf(tree.root.key)}</b> anahtarlar var; ${kindOf(key)} ile karşılaştırılamaz. Önce <b>Temizle</b>'ye basın.`); return;
     }
-    if (op === "insert" && !tree.has(key) && tree.size() >= MAX_NODES) { bad(`Ekranda okunabilir kalması için en fazla ${MAX_NODES} düğüm eklenebilir.`); return; }
+    if (op === "insert" && (tree.dup || !tree.has(key)) && tree.size() >= MAX_NODES) { bad(`Ekranda okunabilir kalması için en fazla ${MAX_NODES} düğüm eklenebilir.`); return; }
     const names = { insert: "Ekle", find: "Ara", remove: "Sil" };
     const existed = tree.has(key);
     tree[op](key);
     const frames = tree.take();
     player.load(frames, !$("simStep").checked);
     let res;
-    if (op === "insert") res = existed ? "zaten vardı" : "eklendi";
+    if (op === "insert") res = existed ? (tree.dup ? "tekrar olarak eklendi" : "zaten vardı") : "eklendi";
     else if (op === "find") res = existed ? `bulundu, derinlik ${tree.depth}` : "bulunamadı";
     else res = existed ? "silindi" : "bulunamadı";
     addLog(op, `<span class="op">${names[op]}(${key})</span>: ${res} · ${tree.rotations} döndürme · kök ${tree.root ? tree.root.key : "–"}`);
@@ -546,12 +551,19 @@ new Player($("exAlpha"), { factory: () => {
   }
   function rebuild(newTree, msg, logText) {
     tree = newTree;
+    tree.dup = $("simDup").checked;
     tree.emit(msg);
     player.load(tree.take());
     addLog("find", logText);
     refresh();
   }
 
+  $("simDup").addEventListener("change", e => {
+    tree.dup = e.target.checked;
+    player.msg.innerHTML = tree.dup
+      ? "Tekrarlı anahtar <b>açık</b>: var olan bir anahtar yeniden eklenirse eşitlikte <b>sağa</b> inilir ve yeni bir düğüm eklenir."
+      : "Tekrarlı anahtar <b>kapalı</b>: ağaç bir küme gibi davranır, var olan anahtar yeniden eklenmez.";
+  });
   box.querySelectorAll("[data-op]").forEach(b => b.addEventListener("click", () => run(b.dataset.op)));
   input.addEventListener("keydown", e => { if (e.key === "Enter") run(e.shiftKey ? "find" : "insert"); });
   $("simRandom").addEventListener("click", () => {

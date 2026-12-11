@@ -158,7 +158,7 @@
     <section id="ekleme" class="section reveal">
       <h2><span class="num">04</span> AVL Ağacına Ekleme</h2>
       <div class="steps-grid">
-        <div class="step-card"><div class="step-n">1</div><h3>BST gibi ekle</h3><p>Kökten başla; küçükse sola, büyükse sağa in. Boş yere yeni <b>yaprak</b> olarak ekle.</p></div>
+        <div class="step-card"><div class="step-n">1</div><h3>BST gibi ekle</h3><p>Kökten başla; küçükse sola, büyükse sağa in. Boş yere yeni <b>yaprak</b> olarak ekle. <b>Eşitse</b> bu bir tasarım tercihidir: ya eklenmez (küme) ya da hep aynı yöne, örneğin sağa eklenir (tekrarlı anahtar).</p></div>
         <div class="step-card"><div class="step-n">2</div><h3>Geri dön ve güncelle</h3><p>Eklenen yaprakdan köke doğru çıkarken her düğümün <b>yüksekliğini</b> ve <b>BF</b>'sini yeniden hesapla.</p></div>
         <div class="step-card"><div class="step-n">3</div><h3>İlk dengesiz düğümü bul</h3><p>|BF| = 2 olan <b>ilk</b> (en alttaki) düğüm z'dir. Eklenen anahtarın yönüne bakarak LL / LR / RR / RL durumunu belirle.</p></div>
         <div class="step-card"><div class="step-n">4</div><h3>Döndür ve bitir</h3><p>Uygun döndürmeyi yap. Eklemede <b>tek bir</b> (tek ya da çift) döndürme ağacın tamamını dengeler, yukarıda dönüş gerekmez.</p></div>
@@ -174,6 +174,7 @@
           <button class="btn primary" data-preset="SEQ">Sıralı 1 … 10</button>
           <button class="btn primary" data-preset="BIG">Karışık büyük örnek</button>
           <button class="btn alpha" data-preset="ALPHA">Harflerle: A … J</button>
+          <button class="btn alpha" data-preset="DUP">Tekrarlı harfler: B A N A N A</button>
         </div>
       </div>
     </section>
@@ -238,6 +239,7 @@
           <button class="btn amber" id="btnNext" disabled>⏭ Sonraki Adım</button>
           <label class="switch"><input type="checkbox" id="showBF" checked><span class="slider"></span> BF göster</label>
           <label class="switch"><input type="checkbox" id="showH"><span class="slider"></span> Yükseklik göster</label>
+          <label class="switch" title="Açıksa var olan bir anahtar yeniden eklenebilir; eşit anahtar sağ alt ağaca gider."><input type="checkbox" id="allowDup"><span class="slider"></span> Tekrarlı anahtar (eşitse sağa)</label>
         </div>
       </div>
 

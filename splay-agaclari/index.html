@@ -265,7 +265,7 @@
       <ol class="algo">
         <li>Anahtar, normal BST eklemesindeki gibi uygun <b>yaprağa</b> eklenir.</li>
         <li>Yeni düğüm <b>splay</b> ile köke taşınır.</li>
-        <li>Anahtar zaten varsa yeni düğüm eklenmez, mevcut düğüm köke taşınır.</li>
+        <li>Anahtar zaten varsa iki yaygın tercih vardır: <b>küme</b> gibi davranıp yeni düğüm eklememek (mevcut düğüm köke taşınır) ya da <b>tekrarlı</b> tutmak (eşitse sağa inilir, yeni düğüm eklenip köke taşınır). İkisi de geçerlidir; simülatörde seçebilirsiniz.</li>
       </ol>
     </div>
     <div class="card">
@@ -344,6 +344,7 @@
       <button class="btn sm ghost" id="simAlpha">Harfler A–J</button>
       <button class="btn sm ghost" id="simClear">Temizle</button>
       <label class="chk"><input type="checkbox" id="simStep"> Adım adım</label>
+      <label class="chk" title="Açıksa var olan bir anahtar yeniden eklenebilir; eşit anahtar sağ alt ağaca gider."><input type="checkbox" id="simDup"> Tekrarlı anahtar (eşitse sağa)</label>
     </div>
     <div class="sim-body">
       <div class="sim-main">
