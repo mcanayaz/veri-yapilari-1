@@ -28,6 +28,22 @@
   h1 { font-size: clamp(2.1rem, 5vw, 3.3rem); line-height: 1.1; margin: 8px 0 12px;
        background: linear-gradient(135deg, var(--indigo), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .lead { color: var(--text2); max-width: 640px; font-size: 1.05rem; }
+  .author { position: relative; display: flex; align-items: center; gap: 16px; margin-top: 22px; max-width: 680px;
+            padding: 16px 20px; border-radius: 18px; background: rgba(255,255,255,.78); backdrop-filter: blur(10px);
+            border: 1px solid transparent;
+            background-image: linear-gradient(rgba(255,255,255,.9), rgba(255,255,255,.9)), linear-gradient(135deg, var(--indigo), var(--pink), var(--teal));
+            background-origin: border-box; background-clip: padding-box, border-box;
+            box-shadow: 0 12px 32px rgba(79,70,229,.12); }
+  .monogram { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+              font: 800 1.15rem/1 Georgia, "Times New Roman", serif; letter-spacing: .04em; color: #fff;
+              background: linear-gradient(135deg, var(--indigo), var(--violet) 55%, var(--pink));
+              box-shadow: 0 0 0 4px rgba(124,58,237,.14), 0 8px 18px rgba(79,70,229,.3); }
+  .author-name { font: 700 1.08rem/1.3 Georgia, "Times New Roman", serif; color: var(--text); letter-spacing: .01em; }
+  .author-note { color: var(--text2); font-size: .93rem; margin-top: 2px; }
+  .author-note b { color: var(--indigo); }
+  .ai-badge { position: absolute; top: -11px; right: 18px; display: inline-flex; align-items: center; gap: 5px;
+              font-size: .72rem; font-weight: 700; letter-spacing: .03em; padding: 4px 11px; border-radius: 999px; color: #fff;
+              background: linear-gradient(135deg, var(--violet), var(--pink)); box-shadow: 0 6px 14px rgba(219,39,119,.25); }
   .counts { display: flex; gap: 10px; }
   .counts div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 16px; text-align: center; min-width: 92px; box-shadow: 0 6px 20px rgba(30,36,64,.05); }
   .counts b { display: block; font-size: 1.6rem; color: var(--indigo); line-height: 1.2; }
@@ -76,6 +92,8 @@
     .wrap { padding: 0 16px; }
     header { grid-template-columns: 1fr; padding-top: 36px; }
     .search kbd { display: none; }
+    .author { align-items: flex-start; padding: 18px 16px 14px; gap: 12px; }
+    .monogram { width: 46px; height: 46px; font-size: 1rem; }
   }
   @media (prefers-reduced-motion: reduce) { .app, .open span { transition: none; } }
 </style>
@@ -88,6 +106,14 @@
       <p class="eyebrow">Veri Yapıları 1 · Ders Portalı</p>
       <h1>Ders uygulamaları</h1>
       <p class="lead">Dersin tüm etkileşimli sunumları, animasyonları ve simülatörleri burada. Bir karta tıklayarak uygulamayı açabilir, üstteki kutudan konu arayabilirsiniz.</p>
+      <aside class="author" aria-label="Ders notları hakkında">
+        <div class="monogram" aria-hidden="true">MC</div>
+        <div class="author-text">
+          <p class="author-name">Doç. Dr. Murat Canayaz</p>
+          <p class="author-note">Bu sayfalar, Doç. Dr. Murat Canayaz'ın <b>Veri Yapıları 1</b> dersi için yapay zekâ ile hazırladığı ders notlarıdır.</p>
+        </div>
+        <span class="ai-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>Yapay zekâ ile hazırlandı</span>
+      </aside>
     </div>
     <div class="counts">
       <div><b id="cApps">0</b><small>uygulama</small></div>
