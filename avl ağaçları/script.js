@@ -846,9 +846,26 @@ async function simRun(fn) {
     simStats();
   }
 }
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const kindOf = k => (typeof k === 'string' ? 'harf' : 'sayı');
+/* Anahtar: tek harf (A–Z, büyük harfe çevrilir) ya da 0–999 tam sayı.
+   Harfler ve sayılar birbiriyle karşılaştırılamaz; bu yüzden ağaçta tek tür bulunur. */
 function simKey() {
-  const inp = $('#simKey'), k = parseInt(inp.value, 10);
-  if (isNaN(k) || k < 0 || k > 999) { retrigger(inp, 'wrong', 450); return null; }
+  const inp = $('#simKey'), raw = inp.value.trim();
+  let k = null;
+  if (/^[a-z]$/i.test(raw)) k = raw.toUpperCase();
+  else if (/^\d{1,3}$/.test(raw)) k = Number(raw);
+  if (k === null) {
+    retrigger(inp, 'wrong', 450);
+    simSay('Lütfen 0–999 arasında bir <b>tam sayı</b> ya da tek bir <b>harf</b> (A–Z) girin.');
+    return null;
+  }
+  if (sim.root && kindOf(sim.root.key) !== kindOf(k)) {
+    retrigger(inp, 'wrong', 450);
+    simSay(`Bu ağaçta <b>${kindOf(sim.root.key)}</b> anahtarlar var; ${kindOf(k)} ile karşılaştırılamaz. Önce <b>Temizle</b>'ye bas.`);
+    return null;
+  }
+  inp.value = k;
   return k;
 }
 $('#btnNext').addEventListener('click', () => { if (SIM.resolver) { const r = SIM.resolver; SIM.resolver = null; r(); } });
@@ -864,8 +881,10 @@ $('#btnDel').addEventListener('click', () => { const k = simKey(); if (k !== nul
 $('#btnFind').addEventListener('click', () => { const k = simKey(); if (k !== null) simRun(() => sim.search(k)); });
 $('#simKey').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnIns').click(); });
 $('#btnRand').addEventListener('click', () => {
+  const letters = sim.root && typeof sim.root.key === 'string';
+  if (letters && sim.count() >= LETTERS.length) { simSay('Alfabedeki 26 harfin hepsi ağaçta.'); return; }
   let k, tries = 0;
-  do { k = randInt(1, 99); tries++; } while (sim.contains(k) && tries < 300);
+  do { k = letters ? LETTERS[randInt(0, 25)] : randInt(1, 99); tries++; } while (sim.contains(k) && tries < 300);
   $('#simKey').value = k;
   simRun(() => sim.insert(k));
 });
@@ -885,6 +904,8 @@ const PRESETS = {
   RL: { ins: [10, 30, 20] },
   SEQ: { ins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
   BIG: { ins: [40, 20, 60, 10, 30, 50, 70, 5, 3, 35, 33, 65, 68] },
+  ALPHA: { ins: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'] },
+  DEL_ALPHA: { build: ['M', 'F', 'T', 'C', 'H', 'P', 'W', 'A', 'D', 'K', 'Z'], del: ['T', 'P', 'M'], note: 'Harfler alfabe sırasıyla karşılaştırılır (A &lt; B &lt; … &lt; Z). Sırayla <b>T</b>, <b>P</b> ve <b>M</b> silinecek: M kök olduğu için inorder ardılı yerine geçecek, bazı silmeler de döndürme gerektirecek.' },
   DEL_LL: { build: [30, 20, 40, 10, 25], del: 40, note: 'Silinecek 40 sağ taraftaki tek düğüm. Silince 30 düğümü BF = +2 olur ve BF(20) = 0 → tek sağa dönüş yeterli.' },
   DEL_RL: { build: [20, 10, 40, 30], del: 10, note: '10 silinince 20 düğümünün BF değeri −2 olur, BF(40) = +1 → RL çift dönüş.' },
   DEL_TWO: { build: [50, 30, 70, 20, 40, 60, 80, 35, 45], del: 30, note: '30 düğümünün iki çocuğu var → inorder ardılı (35) bulunup yerine kopyalanacak.' },
@@ -911,11 +932,16 @@ async function runPreset(name) {
       sim.buildSync(p.build, !p.raw);
       await simView.render(sim.root, 700);
       simStats();
-      simSay(`📘 Hazır ağaç kuruldu. ${p.note}<br><br>Birazdan <b>${p.del}</b> silinecek…`);
-      simLog(`📘 Senaryo: ağaç kuruldu, ${p.del} silinecek`, 'info');
+      const dels = [].concat(p.del);
+      simSay(`📘 Hazır ağaç kuruldu. ${p.note}<br><br>Birazdan <b>${dels.join(', ')}</b> silinecek…`);
+      simLog(`📘 Senaryo: ağaç kuruldu, ${dels.join(', ')} silinecek`, 'info');
       await simPause(2600);
-      $('#simKey').value = p.del;
-      await sim.remove(p.del);
+      for (const k of dels) {
+        $('#simKey').value = k;
+        await sim.remove(k);
+        simStats();
+        if (k !== dels[dels.length - 1]) await sleep(700 / simSpeed());
+      }
     }
   });
 }

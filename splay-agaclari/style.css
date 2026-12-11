@@ -167,7 +167,7 @@ code.block .k { color: #c4b5fd; } code.block .f { color: #67e8f9; } code.block .
 
 /* ---------- SIMULATOR ---------- */
 .sim-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.sim-bar input[type=number] { width: 150px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+.sim-bar #simKey { width: 190px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
 .sim-bar input.shake { animation: shake .35s; border-color: var(--red); }
 @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 .sep { flex: 1; }

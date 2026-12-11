@@ -173,6 +173,7 @@
           <button class="btn ghost" data-preset="RL">RL: 10, 30, 20</button>
           <button class="btn primary" data-preset="SEQ">Sıralı 1 … 10</button>
           <button class="btn primary" data-preset="BIG">Karışık büyük örnek</button>
+          <button class="btn alpha" data-preset="ALPHA">Harflerle: A … J</button>
         </div>
       </div>
     </section>
@@ -211,6 +212,7 @@
           <button class="btn ghost" data-preset="DEL_RL">Silme → RL: 10'u sil</button>
           <button class="btn ghost" data-preset="DEL_TWO">İki çocuklu: 30'u sil</button>
           <button class="btn primary" data-preset="DEL_CASCADE">Zincirleme dönüş: 120'yi sil</button>
+          <button class="btn alpha" data-preset="DEL_ALPHA">Harflerle: T, P, M'yi sil</button>
         </div>
       </div>
     </section>
@@ -223,7 +225,7 @@
 
       <div class="card sim-controls">
         <div class="ctrl-row">
-          <label>Anahtar <input type="number" id="simKey" value="50" min="0" max="999"></label>
+          <label>Anahtar <input type="text" id="simKey" value="50" maxlength="3" inputmode="text" autocomplete="off" spellcheck="false" title="0–999 arası sayı ya da tek harf (A–Z)" aria-label="Anahtar: sayı ya da harf"></label>
           <button class="btn primary" id="btnIns">➕ Ekle</button>
           <button class="btn red" id="btnDel">🗑 Sil</button>
           <button class="btn teal" id="btnFind">🔍 Ara</button>

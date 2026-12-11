@@ -305,21 +305,43 @@
       </div>
     </div>
   </div>
+
+  <div class="example card alpha">
+    <div class="ex-head"><span class="ex-no">Örnek 6</span><h3>Harflerle: İngilizce alfabe üzerinde ekleme ve silme</h3></div>
+    <p>Anahtarların sayı olması gerekmez; karşılaştırılabilen her değer olur. Harfler <b>alfabe sırasıyla</b> karşılaştırılır:
+      A &lt; B &lt; … &lt; Z. Burada <b>M, D, R, A, F, P, T, B</b> sırayla eklenip ardından <b>D</b> ve <b>M</b> silinecek.
+      Her adımda in-order dolaşımın hâlâ alfabe sırasını verdiğine dikkat edin.</p>
+    <div class="player-split" id="exAlpha" data-minw="460" data-minh="280">
+      <div>
+        <svg class="board" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Alfabe örneği animasyonu"></svg>
+        <p class="msg" aria-live="polite"></p>
+        <div class="controls">
+          <button class="btn sm ghost" data-act="prev">◀ Geri</button>
+          <button class="btn sm primary" data-act="play">▶ Oynat</button>
+          <button class="btn sm ghost" data-act="next">İleri ▶</button>
+          <button class="btn sm ghost" data-act="reset">↺ Baştan</button>
+          <span class="counter"></span>
+        </div>
+      </div>
+      <ol class="steps"></ol>
+    </div>
+  </div>
 </section>
 
 <!-- ================= SİMÜLATÖR ================= -->
 <section id="simulator" class="section">
   <h2><span class="num">5</span> Simülatör</h2>
-  <p class="intro">Kendi anahtarlarınızla deneyin. Her işlemin ardından ilgili düğümün nasıl köke çıktığını izleyin. <b>Adım adım</b> kutusu işaretliyse animasyon otomatik oynamaz, İleri düğmesiyle ilerlersiniz.</p>
+  <p class="intro">Kendi anahtarlarınızla deneyin: bir <b>sayı</b> (−999…999) ya da tek bir <b>harf</b> (A–Z) yazabilirsiniz. Bir ağaçta sayılar ve harfler karışamaz. Her işlemin ardından ilgili düğümün nasıl köke çıktığını izleyin. <b>Adım adım</b> kutusu işaretliyse animasyon otomatik oynamaz, İleri düğmesiyle ilerlersiniz.</p>
   <div class="sim card" id="sim" data-minw="560" data-minh="360">
     <div class="sim-bar">
-      <input id="simKey" type="number" min="-999" max="999" placeholder="Anahtar (ör. 42)" aria-label="Anahtar">
+      <input id="simKey" type="text" inputmode="text" maxlength="4" autocomplete="off" spellcheck="false" placeholder="Sayı ya da harf (42, K)" aria-label="Anahtar: sayı ya da harf">
       <button class="btn sm primary" data-op="insert">+ Ekle</button>
       <button class="btn sm teal" data-op="find">⌕ Ara</button>
       <button class="btn sm red" data-op="remove">✕ Sil</button>
       <span class="sep"></span>
       <button class="btn sm ghost" id="simRandom">Rastgele 5</button>
       <button class="btn sm ghost" id="simSeq">Sıralı 1–10</button>
+      <button class="btn sm ghost" id="simAlpha">Harfler A–J</button>
       <button class="btn sm ghost" id="simClear">Temizle</button>
       <label class="chk"><input type="checkbox" id="simStep"> Adım adım</label>
     </div>

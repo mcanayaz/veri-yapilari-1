@@ -43,6 +43,7 @@ class SplayTree {
   has(key) { return !!this.get(key); }
   height(n = this.root) { return n ? 1 + Math.max(this.height(n.l), this.height(n.r)) : 0; }
   size(n = this.root) { return n ? 1 + this.size(n.l) + this.size(n.r) : 0; }
+  keys(n = this.root, out = []) { if (n) { this.keys(n.l, out); out.push(n.key); this.keys(n.r, out); } return out; }
   insertPlain(key) {
     const n = new Node(key);
     if (!this.root) { this.root = n; return n; }
@@ -391,6 +392,16 @@ class Player {
 /* ---------------- Örnek senaryoları ---------------- */
 const $ = id => document.getElementById(id);
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+/* Girdiyi anahtara çevirir: tek harf (A–Z, büyük harfe çevrilir) ya da −999…999 tam sayı.
+   Harfler ve sayılar birbiriyle karşılaştırılamaz; bu yüzden bir ağaçta tek tür bulunur. */
+function parseKey(raw) {
+  raw = raw.trim();
+  if (/^[a-z]$/i.test(raw)) return raw.toUpperCase();
+  if (/^-?\d{1,3}$/.test(raw)) return Number(raw);
+  return null;
+}
+const kindOf = key => typeof key === "string" ? "harf" : "sayı";
 
 function rotationDemo(keys, target, intro) {
   return () => {
@@ -458,6 +469,19 @@ new Player($("exDel"), { factory: () => {
   return t.take();
 } });
 
+new Player($("exAlpha"), { factory: () => {
+  const t = new SplayTree();
+  const ins = ["M", "D", "R", "A", "F", "P", "T", "B"];
+  t.emit(`Boş ağaç. Harfler alfabe sırasıyla karşılaştırılır (A &lt; B &lt; … &lt; Z). Sırayla eklenecek: <b>${ins.join(", ")}</b>.`);
+  for (const c of ins) t.insert(c);
+  t.emit(`Ekleme bitti. In-order dolaşım: <b>${t.keys().join(" ")}</b> — alfabe sırası korunuyor. Şimdi <b>D</b> silinecek.`, H(t.root, "found"));
+  t.remove("D");
+  t.emit(`D silindi. Sırada <b>M</b> var.`);
+  t.remove("M");
+  t.emit(`Sonuç: in-order dolaşım <b>${t.keys().join(" ")}</b>. Silinen harfler dışında sıra hiç bozulmadı.`, H(t.root, "found"), "done");
+  return t.take();
+} });
+
 /* ---------------- Hero: kendi kendine çalışan demo ---------------- */
 (() => {
   const t = SplayTree.build([50, 30, 70, 20, 40, 60, 80, 10, 25, 35, 45, 65, 90]);
@@ -501,9 +525,11 @@ new Player($("exDel"), { factory: () => {
     player.msg.innerHTML = msg;
   }
   function run(op) {
-    const raw = input.value.trim();
-    const key = Number(raw);
-    if (raw === "" || !Number.isInteger(key) || key < -999 || key > 999) { bad("Lütfen −999 ile 999 arasında bir <b>tam sayı</b> girin."); return; }
+    const key = parseKey(input.value);
+    if (key === null) { bad("Lütfen −999 ile 999 arasında bir <b>tam sayı</b> ya da tek bir <b>harf</b> (A–Z) girin."); return; }
+    if (tree.root && kindOf(tree.root.key) !== kindOf(key)) {
+      bad(`Bu ağaçta <b>${kindOf(tree.root.key)}</b> anahtarlar var; ${kindOf(key)} ile karşılaştırılamaz. Önce <b>Temizle</b>'ye basın.`); return;
+    }
     if (op === "insert" && !tree.has(key) && tree.size() >= MAX_NODES) { bad(`Ekranda okunabilir kalması için en fazla ${MAX_NODES} düğüm eklenebilir.`); return; }
     const names = { insert: "Ekle", find: "Ara", remove: "Sil" };
     const existed = tree.has(key);
@@ -531,9 +557,10 @@ new Player($("exDel"), { factory: () => {
   $("simRandom").addEventListener("click", () => {
     if (tree.size() + 5 > MAX_NODES) { bad(`En fazla ${MAX_NODES} düğüm. Önce ağacı temizleyin.`); return; }
     const added = [];
+    const letters = tree.root && typeof tree.root.key === "string";
     tree.rec = false;
     while (added.length < 5) {
-      const key = 1 + Math.floor(Math.random() * 99);
+      const key = letters ? LETTERS[Math.floor(Math.random() * 26)] : 1 + Math.floor(Math.random() * 99);
       if (!tree.has(key)) { tree.insert(key); added.push(key); }
     }
     tree.rec = true;
@@ -544,6 +571,8 @@ new Player($("exDel"), { factory: () => {
   });
   $("simSeq").addEventListener("click", () => rebuild(SplayTree.build(range(1, 10), true),
     "1–10 sırayla eklendi: ağaç bir zincir oldu. Şimdi <b>Ara(1)</b> deneyin!", '<span class="op">Sıralı 1–10</span>: zincir oluşturuldu'));
+  $("simAlpha").addEventListener("click", () => rebuild(SplayTree.build(LETTERS.slice(0, 10), true),
+    "A–J sırayla eklendi: harflerle de ağaç bir zincir oldu. Şimdi <b>A</b> harfini arayın ya da yeni harfler ekleyin.", '<span class="op">Harfler A–J</span>: zincir oluşturuldu'));
   $("simClear").addEventListener("click", () => rebuild(new SplayTree(), "Ağaç temizlendi. Bir anahtar yazıp <b>Ekle</b>'ye basın.", '<span class="op">Temizle</span>'));
 
   tree.emit("Hazır. Bir anahtar yazın: <b>Enter</b> ekler, <b>Shift+Enter</b> arar.");
