@@ -46,7 +46,6 @@ b { font-weight: 700; }
 .nav-links { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
 .nav-links a { color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 999px; font-size: .9rem; transition: all .25s; }
 .nav-links a:hover, .nav-links a.active { color: var(--indigo); background: rgba(79,70,229,.1); }
-.nav-links a.hub-link { color: var(--pink); border: 1px solid rgba(219,39,119,.3); }
 
 /* ---------- BUTTONS ---------- */
 .btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; cursor: pointer; font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 12px; color: #fff; text-decoration: none; transition: transform .15s, box-shadow .25s, background .25s, opacity .2s; }
